@@ -1,0 +1,118 @@
+package render
+
+import (
+	"testing"
+
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+)
+
+func fitTextElement(text string, w, h float64) label.Element {
+	return label.Element{
+		ID: "t", Type: label.ElementText, W: w, H: h, Text: text,
+		Style: label.Style{FontFamily: "Noto Sans", FontSizePt: 12},
+	}
+}
+
+func TestTextFitSizeGrowsHeightForWrappedLines(t *testing.T) {
+	el := fitTextElement("Nguyễn Văn A, 123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh", 40, 5)
+	w, h, ok := TextFitSize(el, 150/25.4, 203/25.4)
+	if !ok {
+		t.Fatal("expected a measurement")
+	}
+	if w != 40 {
+		t.Fatalf("width changed to %.2f; words fit, so it should stay 40", w)
+	}
+	if h <= 5 {
+		t.Fatalf("height %.2f should grow past 5 mm for several wrapped lines", h)
+	}
+	el.H = h
+	if over, _ := TextOverflows(el); over {
+		t.Fatalf("text still overflows a %.2f mm box", h)
+	}
+}
+
+func TestTextFitSizeGrowsWidthForLongWord(t *testing.T) {
+	el := fitTextElement("SUPERCALIFRAGILISTIC", 10, 30)
+	w, _, ok := TextFitSize(el, 203/25.4)
+	if !ok || w <= 10 {
+		t.Fatalf("width = %.2f, ok = %v; a word wider than the box must widen it", w, ok)
+	}
+}
+
+func TestTextFitSizeKeepsBoxThatFits(t *testing.T) {
+	el := fitTextElement("OK", 30, 20)
+	w, h, ok := TextFitSize(el, 150/25.4, 300/25.4)
+	if !ok || w != 30 || h != 20 {
+		t.Fatalf("got %.2f × %.2f (ok %v); a box that already fits must not change", w, h, ok)
+	}
+}
+
+func TestTextFitSizeRichText(t *testing.T) {
+	el := label.Element{
+		ID: "r", Type: label.ElementRichText, W: 30, H: 4,
+		Style: label.Style{FontFamily: "Noto Sans", FontSizePt: 10},
+		Runs: []label.TextRun{
+			{Text: "Bold heading line ", Bold: true},
+			{Text: "followed by quite a lot of normal text that has to wrap onto more lines"},
+		},
+	}
+	_, h, ok := TextFitSize(el, 203/25.4)
+	if !ok || h <= 4 {
+		t.Fatalf("rich text height = %.2f (ok %v); expected growth past 4 mm", h, ok)
+	}
+}
+
+func TestMaxLinesCapsHeightAndKeepsWidth(t *testing.T) {
+	long := "Nguyễn Văn A, 123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh, Việt Nam"
+	free := fitTextElement(long, 30, 3)
+	_, hFree, _ := TextFitSize(free, 203/25.4)
+	capped := fitTextElement(long, 30, 3)
+	capped.MaxLines = 2
+	w, hCapped, ok := TextFitSize(capped, 203/25.4)
+	if !ok || w != 30 {
+		t.Fatalf("width = %.2f (ok %v); a line limit must not widen the box", w, ok)
+	}
+	if hCapped >= hFree {
+		t.Fatalf("capped height %.2f should be below unlimited %.2f", hCapped, hFree)
+	}
+	capped.H = hCapped
+	if over, _ := TextOverflows(capped); over {
+		t.Fatal("text with a line limit should not report overflow")
+	}
+}
+
+func TestLimitLinesAddsEllipsis(t *testing.T) {
+	face, err := fontFace("Noto Sans", false, false, 40)
+	if err != nil {
+		t.Skip("font unavailable:", err)
+	}
+	dc := newMeasureContext()
+	dc.SetFontFace(face)
+	lines := []string{"first line", "second line", "third line"}
+	got := limitLines(dc, lines, 2, 1000)
+	if len(got) != 2 || got[1] != "second line…" {
+		t.Fatalf("got %q", got)
+	}
+	narrow := limitLines(dc, []string{"averyveryverylongword"}, 1, 120)
+	if w, _ := dc.MeasureString(narrow[0]); w > 120 || narrow[0][len(narrow[0])-len("…"):] != "…" {
+		t.Fatalf("narrow line %q (%.0f px) should fit 120 px and end with …", narrow[0], w)
+	}
+}
+
+func TestWrapCharsBreaksLongURL(t *testing.T) {
+	face, err := fontFace("", false, false, 30)
+	if err != nil {
+		t.Skip("font unavailable:", err)
+	}
+	dc := newMeasureContext()
+	dc.SetFontFace(face)
+	lines := wrapChars(dc, "https://example.com/p/PRD-2026-0001/very/long/path", 200)
+	if len(lines) < 2 {
+		t.Fatalf("expected the URL to break into several lines, got %q", lines)
+	}
+	for _, line := range lines {
+		if w, _ := dc.MeasureString(line); w > 200 {
+			t.Fatalf("line %q is %.0f px wide", line, w)
+		}
+	}
+}

@@ -66,6 +66,10 @@ func tsplElement(b *strings.Builder, el label.Element, pxPerMM float64) error {
 	if w <= 0 || h <= 0 {
 		return errNativeUnsupported
 	}
+	// A line limit needs wrapping and "…", which only the raster path does.
+	if el.MaxLines > 0 && (el.Type == label.ElementText || (el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText)) {
+		return errNativeUnsupported
+	}
 	switch el.Type {
 	case label.ElementText:
 		return tsplText(b, el, x, y, pxPerMM)

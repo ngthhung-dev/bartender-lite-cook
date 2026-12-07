@@ -214,6 +214,14 @@
     apply(next)
   }
 
+  function setMaxLines(value: string) {
+    if (!selected) return
+    const n = Math.max(0, Math.floor(Number(value) || 0))
+    if (n > 0) selected.maxLines = n
+    else delete selected.maxLines
+    commit()
+  }
+
   function commit() {
     onchange()
   }
@@ -554,6 +562,19 @@
             </label>
           {/if}
           <label class="field">
+            <span>Max lines</span>
+            <input
+              class="input"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="No limit"
+              title="Most lines shown; extra text is cut and ends with …  (0 or empty = no limit)"
+              value={selected.maxLines || ''}
+              oninput={(e) => setMaxLines(e.currentTarget.value)}
+            />
+          </label>
+          <label class="field">
             <span>Font</span>
             <select
               class="select"
@@ -698,6 +719,21 @@
             <input type="checkbox" bind:checked={selected.barcode!.showText} onchange={commit} />
             <span>Show human-readable text</span>
           </label>
+          {#if selected.barcode!.showText}
+            <label class="field">
+              <span>Max lines</span>
+              <input
+                class="input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="No limit"
+                title="Most lines shown; extra text is cut and ends with …  (0 or empty = no limit)"
+                value={selected.maxLines || ''}
+                oninput={(e) => setMaxLines(e.currentTarget.value)}
+              />
+            </label>
+          {/if}
         {:else if selected.type === 'rect' || selected.type === 'ellipse'}
           <label class="field">
             <span>Shape</span>

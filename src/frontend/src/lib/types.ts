@@ -123,6 +123,8 @@ export interface LabelElement {
   table?: TableSpec
   flipX?: boolean
   flipY?: boolean
+  /** Most lines of text shown (text, rich text, barcode caption); extra text ends with "…". 0 = no limit. */
+  maxLines?: number
 }
 
 export interface LabelMargin {
@@ -225,6 +227,8 @@ export interface Preview {
   heightPx: number
   dpi: number
   renderMs: number
+  /** Text elements whose box is too small, with the size (mm) they need. */
+  fits?: { id: string; w: number; h: number }[]
 }
 
 export interface PrinterProfile {

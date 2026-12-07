@@ -150,6 +150,9 @@ type Element struct {
 	Table    *Table      `json:"table,omitempty"`
 	FlipX    bool        `json:"flipX,omitempty"`
 	FlipY    bool        `json:"flipY,omitempty"`
+	// MaxLines caps the lines of text (text, rich text, barcode caption);
+	// text beyond it is cut and ends with "…". 0 = no limit.
+	MaxLines int `json:"maxLines,omitempty"`
 }
 
 // Table is a grid of cells drawn inside one element.

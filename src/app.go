@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net"
 	"net/http"
 	"os"
@@ -63,6 +64,40 @@ type Preview struct {
 	HeightPx int    `json:"heightPx"`
 	DPI      int    `json:"dpi"`
 	RenderMS int64  `json:"renderMs"`
+	// Fits lists text elements whose box is too small for their content and
+	// the size (mm) they need; the editor grows those boxes.
+	Fits []ElementFit `json:"fits,omitempty"`
+}
+
+// ElementFit is the minimum box size (mm) that holds an element's content.
+type ElementFit struct {
+	ID string  `json:"id"`
+	W  float64 `json:"w"`
+	H  float64 `json:"h"`
+}
+
+// textFits measures every text element of a resolved template at the preview
+// and print resolutions and returns the boxes that must grow.
+func textFits(t *label.Template, previewDPI int) []ElementFit {
+	if t == nil {
+		return nil
+	}
+	scales := []float64{float64(previewDPI) / 25.4}
+	if t.DPI > 0 && t.DPI != previewDPI {
+		scales = append(scales, float64(t.DPI)/25.4)
+	}
+	var fits []ElementFit
+	for _, el := range t.Elements {
+		if el.Type != label.ElementText && el.Type != label.ElementRichText {
+			continue
+		}
+		w, h, ok := render.TextFitSize(el, scales...)
+		if !ok || (w <= el.W+0.01 && h <= el.H+0.01) {
+			continue
+		}
+		fits = append(fits, ElementFit{ID: el.ID, W: math.Ceil(w*10) / 10, H: math.Ceil(h*10) / 10})
+	}
+	return fits
 }
 
 // PagePreview is a rendered media page (sheet or multi-up roll).
@@ -1623,5 +1658,6 @@ func (a *App) RenderPreviewAt(t *label.Template, data map[string]any, index int)
 		HeightPx: res.HeightPx,
 		DPI:      res.DPI,
 		RenderMS: time.Since(start).Milliseconds(),
+		Fits:     textFits(t, dpi),
 	}, nil
 }

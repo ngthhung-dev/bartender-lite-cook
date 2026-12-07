@@ -341,7 +341,7 @@ func drawText(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) err
 		c = color.Black
 	}
 	dc.SetColor(c)
-	lines := dc.WordWrap(text, w)
+	lines := limitLines(dc, dc.WordWrap(text, w), el.MaxLines, w)
 	lineHeight := dc.FontHeight()
 	lineSpacing := 1.2
 	if el.Style.LineSpacing > 0 {
@@ -414,9 +414,28 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 		return err
 	}
 	captionH := 0.0
+	captionSize := 0.0
+	var captionLines []string
 	if el.Barcode.ShowText {
-		captionSize := math.Min(3.6*pxPerMM, h*0.22)
+		captionSize = math.Min(3.6*pxPerMM, h*0.22)
 		captionH = captionSize * 1.35
+		if el.MaxLines > 0 {
+			// Wrap the caption (breaking long codes/URLs between characters)
+			// to at most MaxLines lines, never more than fit in 60% of the box;
+			// cut text ends with "…".
+			face, err := fontFace("", false, false, captionSize)
+			if err != nil {
+				return err
+			}
+			dc.SetFontFace(face)
+			lineH := captionSize * 1.35
+			limit := el.MaxLines
+			if fit := int(math.Floor(h * 0.6 / lineH)); fit < limit {
+				limit = max(1, fit)
+			}
+			captionLines = limitLines(dc, wrapChars(dc, el.Barcode.Data, w), limit, w)
+			captionH = lineH * float64(len(captionLines))
+		}
 	}
 	availH := h - captionH
 	if availH <= 0 {
@@ -446,7 +465,7 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 	dc.DrawImage(dst, int(math.Round(x+(w-float64(tw))/2)), int(math.Round(y+(availH-float64(th))/2)))
 
 	if el.Barcode.ShowText && captionH > 0 {
-		sizePx := captionH / 1.35
+		sizePx := captionSize
 		face, err := fontFace("", false, false, sizePx)
 		if err != nil {
 			return err
@@ -457,7 +476,13 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 			c = color.Black
 		}
 		dc.SetColor(c)
-		dc.DrawStringWrapped(el.Barcode.Data, x, y+availH, 0, 0, w, 1.0, gg.AlignCenter)
+		if captionLines != nil {
+			for i, line := range captionLines {
+				dc.DrawStringWrapped(line, x, y+availH+float64(i)*sizePx*1.35, 0, 0, w, 1.0, gg.AlignCenter)
+			}
+		} else {
+			dc.DrawStringWrapped(el.Barcode.Data, x, y+availH, 0, 0, w, 1.0, gg.AlignCenter)
+		}
 	}
 	return nil
 }

@@ -25,6 +25,71 @@ type richWord struct {
 }
 
 func drawRichText(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) error {
+	lines, lineWidths, maxSize, err := layoutRichText(dc, el, w, pxPerMM)
+	if err != nil {
+		return err
+	}
+
+	spacing := el.Style.LineSpacing
+	if spacing <= 0 {
+		spacing = 1
+	}
+	lineHeight := maxSize * 1.25 * spacing
+	totalH := float64(len(lines)) * lineHeight
+	ty := y
+	switch el.Style.VerticalAlign {
+	case "middle":
+		ty = y + (h-totalH)/2
+	case "bottom":
+		ty = y + h - totalH
+	}
+
+	for i, line := range lines {
+		cx := x
+		if el.Style.Align == "center" {
+			cx = x + (w-lineWidths[i])/2
+		} else if el.Style.Align == "right" {
+			cx = x + w - lineWidths[i]
+		}
+		baseline := ty + maxSize
+		for _, word := range line {
+			by := baseline
+			if word.sup {
+				by -= word.sizePx * 0.38
+			} else if word.sub {
+				by += word.sizePx * 0.22
+			}
+			if word.highlight != nil {
+				dc.SetColor(word.highlight)
+				dc.DrawRectangle(cx, by-word.sizePx*0.82, word.width, word.sizePx*1.05)
+				dc.Fill()
+			}
+			dc.SetFontFace(word.face)
+			dc.SetColor(word.color)
+			dc.DrawString(word.text, cx, by)
+			if word.underline {
+				dc.SetLineWidth(math.Max(1, word.sizePx*0.055))
+				dc.MoveTo(cx, by+word.sizePx*0.12)
+				dc.LineTo(cx+word.width, by+word.sizePx*0.12)
+				dc.Stroke()
+			}
+			if word.strike {
+				dc.SetLineWidth(math.Max(1, word.sizePx*0.055))
+				dc.MoveTo(cx, by-word.sizePx*0.3)
+				dc.LineTo(cx+word.width, by-word.sizePx*0.3)
+				dc.Stroke()
+			}
+			cx += word.width
+		}
+		ty += lineHeight
+	}
+	return nil
+}
+
+// layoutRichText wraps the element's runs into lines of at most w pixels
+// (a single word wider than w gets a line of its own). It returns the words
+// of each line, each line's width and the largest font size in pixels.
+func layoutRichText(dc *gg.Context, el label.Element, w, pxPerMM float64) ([][]richWord, []float64, float64, error) {
 	basePt := el.Style.FontSizePt
 	if basePt <= 0 {
 		basePt = 10
@@ -90,7 +155,7 @@ func drawRichText(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64)
 		maxSize = math.Max(maxSize, sizePx)
 		face, err := fontFaceForText(runFamily, runBold, runItalic, sizePx, run.Text)
 		if err != nil {
-			return err
+			return nil, nil, 0, err
 		}
 		c := parseColor(run.Color)
 		if c == nil {
@@ -126,60 +191,8 @@ func drawRichText(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64)
 		}
 	}
 
-	spacing := el.Style.LineSpacing
-	if spacing <= 0 {
-		spacing = 1
-	}
-	lineHeight := maxSize * 1.25 * spacing
-	totalH := float64(len(lines)) * lineHeight
-	ty := y
-	switch el.Style.VerticalAlign {
-	case "middle":
-		ty = y + (h-totalH)/2
-	case "bottom":
-		ty = y + h - totalH
-	}
-
-	for i, line := range lines {
-		cx := x
-		if el.Style.Align == "center" {
-			cx = x + (w-lineWidths[i])/2
-		} else if el.Style.Align == "right" {
-			cx = x + w - lineWidths[i]
-		}
-		baseline := ty + maxSize
-		for _, word := range line {
-			by := baseline
-			if word.sup {
-				by -= word.sizePx * 0.38
-			} else if word.sub {
-				by += word.sizePx * 0.22
-			}
-			if word.highlight != nil {
-				dc.SetColor(word.highlight)
-				dc.DrawRectangle(cx, by-word.sizePx*0.82, word.width, word.sizePx*1.05)
-				dc.Fill()
-			}
-			dc.SetFontFace(word.face)
-			dc.SetColor(word.color)
-			dc.DrawString(word.text, cx, by)
-			if word.underline {
-				dc.SetLineWidth(math.Max(1, word.sizePx*0.055))
-				dc.MoveTo(cx, by+word.sizePx*0.12)
-				dc.LineTo(cx+word.width, by+word.sizePx*0.12)
-				dc.Stroke()
-			}
-			if word.strike {
-				dc.SetLineWidth(math.Max(1, word.sizePx*0.055))
-				dc.MoveTo(cx, by-word.sizePx*0.3)
-				dc.LineTo(cx+word.width, by-word.sizePx*0.3)
-				dc.Stroke()
-			}
-			cx += word.width
-		}
-		ty += lineHeight
-	}
-	return nil
+	lines, lineWidths = limitRichLines(dc, lines, lineWidths, el.MaxLines, w)
+	return lines, lineWidths, maxSize, nil
 }
 
 func splitTokens(text string) []string {

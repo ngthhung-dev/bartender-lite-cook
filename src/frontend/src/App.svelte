@@ -624,6 +624,33 @@
     renderTimer = setTimeout(renderNow, 180)
   }
 
+  /**
+   * Text must stay inside its element box: grows every box the renderer
+   * reported as too small (never shrinks). Returns true if anything changed.
+   */
+  function growToFit(fits: Preview['fits']): boolean {
+    if (!template || !fits?.length) return false
+    let grown = false
+    for (const fit of fits) {
+      const el = template.elements.find((e) => e.id === fit.id)
+      if (!el) continue
+      if (fit.w > el.w + 0.01) {
+        el.w = fit.w
+        grown = true
+      }
+      if (fit.h > el.h + 0.01) {
+        el.h = fit.h
+        grown = true
+      }
+    }
+    if (grown) {
+      dirty = true
+      revision += 1
+      status = 'Box enlarged to fit its text'
+    }
+    return grown
+  }
+
   async function renderNow() {
     const payload = snapshot()
     if (!payload) return
@@ -640,6 +667,11 @@
       revision += 1
       status = `Ready · ${next.renderMs} ms render`
       error = ''
+      if (growToFit(next.fits)) {
+        // Re-render with the larger boxes; validation follows that render.
+        scheduleRender()
+        return
+      }
       void refreshValidation()
     } catch (err) {
       if (seq !== renderSeq) return

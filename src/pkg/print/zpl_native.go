@@ -76,6 +76,10 @@ func zplElement(b *strings.Builder, el label.Element, pxPerMM float64) error {
 		return errNativeUnsupported
 	}
 
+	// A line limit needs wrapping and "…", which only the raster path does.
+	if el.MaxLines > 0 && (el.Type == label.ElementText || (el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText)) {
+		return errNativeUnsupported
+	}
 	switch el.Type {
 	case label.ElementText:
 		return zplText(b, el, x, y, pxPerMM)
