@@ -3789,13 +3789,6 @@
               <span class="context-type">{typeLabel(selectedElement.type)}</span>
               <strong>{selectedElement.name || selectedElement.id}</strong>
             </div>
-            <div class="context-grid">
-              <span>X</span><strong>{selectedElement.x.toFixed(1)} mm</strong>
-              <span>Y</span><strong>{selectedElement.y.toFixed(1)} mm</strong>
-              <span>W</span><strong>{selectedElement.w.toFixed(1)} mm</strong>
-              <span>H</span><strong>{selectedElement.h.toFixed(1)} mm</strong>
-              <span>Layer</span><strong>{selectedElement.z}</strong>
-            </div>
             <div class="context-actions">
               <button class="mini-action" title="Move backward" onclick={() => moveLayer(-1)}><ArrowDown size={14} /></button>
               <button class="mini-action" title="Move forward" onclick={() => moveLayer(1)}><ArrowUp size={14} /></button>
@@ -4161,7 +4154,15 @@
     {#if appInfo?.storage}<span class="status-item">{appInfo.storage}</span>{/if}
     {#if selectedElement}
       <span class="status-sep"></span>
-      <span class="status-item">{selectedElement.name || selectedElement.id} · {selectedElement.x.toFixed(1)}, {selectedElement.y.toFixed(1)} mm</span>
+      <span class="status-item status-name" data-no-i18n>{selectedElement.name || selectedElement.id}</span>
+      <span class="status-item status-geom">
+        <span>X</span><b>{selectedElement.x.toFixed(1)}</b>
+        <span>Y</span><b>{selectedElement.y.toFixed(1)}</b>
+        <span>W</span><b>{selectedElement.w.toFixed(1)}</b>
+        <span>H</span><b>{selectedElement.h.toFixed(1)}</b>
+        <span>mm</span>
+        <span class="status-geom-gap">Layer</span><b>{selectedElement.z}</b>
+      </span>
     {/if}
     {#if dataset}
       <span class="status-sep"></span>
@@ -6151,22 +6152,6 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
-  .context-grid {
-    display: grid;
-    grid-template-columns: 44px 1fr;
-    gap: 4px 8px;
-    padding: 7px 8px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
-    background: var(--bg-subtle);
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-  .context-grid strong {
-    color: var(--text-secondary);
-    font-weight: 550;
-    text-align: right;
-  }
   .context-actions {
     display: flex;
     gap: 3px;
@@ -6444,6 +6429,26 @@
   }
   .status-item {
     white-space: nowrap;
+  }
+  .status-name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-secondary);
+  }
+  .status-geom {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-geom b {
+    margin-right: 6px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  .status-geom-gap {
+    margin-left: 4px;
   }
   .status-sep {
     width: 1px;
