@@ -2923,6 +2923,13 @@
     }
   }
 
+  // The kind of one object as shown in the context bar: QR codes are not
+  // "Barcode", whatever their element type.
+  function kindLabel(el: LabelElement) {
+    if (el.type === 'barcode' && el.barcode?.symbology === 'qr') return 'QR Code'
+    return typeLabel(el.type)
+  }
+
   function typeLabel(type: ElementType) {
     if (type === 'text') return 'Text'
     if (type === 'richtext') return 'Rich text'
@@ -3829,16 +3836,9 @@
           <strong>{multiIds.length} objects</strong>
           <span>multi-selection</span>
         {:else if selectedElement}
-          {#if selectedElement.type === 'text' || selectedElement.type === 'richtext'}
-            <Type size={14} />
-          {:else if selectedElement.type === 'barcode'}
-            <Barcode size={14} />
-          {:else if selectedElement.type === 'image'}
-            <ImageIcon size={14} />
-          {:else}
-            <Square size={14} />
-          {/if}
-          <strong>{typeLabel(selectedElement.type)}</strong>
+          {@const KindIcon = iconFor(selectedElement)}
+          <KindIcon size={14} />
+          <strong>{kindLabel(selectedElement)}</strong>
           <span>{selectedElement.name || selectedElement.id}</span>
         {:else}
           <Layers size={14} />
