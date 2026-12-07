@@ -14,7 +14,7 @@ func LoadToken() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	path := filepath.Join(dir, "LabelLite", "api.token")
+	path := filepath.Join(dir, "bartender-lite", "api.token")
 	if data, err := os.ReadFile(path); err == nil {
 		_ = os.Chmod(path, 0o600)
 		if token := strings.TrimSpace(string(data)); token != "" {

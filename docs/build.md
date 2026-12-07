@@ -49,7 +49,7 @@ wails build -clean
 Output:
 
 ```text
-src/build/bin/LabelLite
+src/build/bin/bartender-lite
 ```
 
 ## Windows cross-build from Linux
@@ -62,7 +62,7 @@ wails build -platform windows/amd64 -skipbindings
 Output:
 
 ```text
-src/build/bin/LabelLite.exe
+src/build/bin/bartender-lite.exe
 ```
 
 Windows release, installer and signing notes are maintained in the private
@@ -78,7 +78,7 @@ bash scripts/build-appimage.sh
 Output:
 
 ```text
-src/dist/LabelLite-x86_64.AppImage
+src/dist/bartender-lite-x86_64.AppImage
 src/dist/examples/
 ```
 

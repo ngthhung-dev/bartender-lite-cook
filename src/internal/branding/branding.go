@@ -18,5 +18,5 @@ const (
 	Phone     = "0968 799 365"
 	BasedOn   = "Dựa trên SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN (GPL-3.0). Không phải bản SLD chính thức."
 	// ConfigDirName is the folder under the OS user config directory.
-	ConfigDirName = "LabelLite"
+	ConfigDirName = "bartender-lite"
 )

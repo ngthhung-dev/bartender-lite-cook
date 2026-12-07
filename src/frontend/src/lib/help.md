@@ -260,7 +260,7 @@ After enabling, get the URL and bearer token from **Data → Integration API**.
 
 - Default URL: `http://127.0.0.1:7465` (listens only on localhost)
 - Token: copy it from the dialog, or read the token file
-  (`~/.config/LabelLite/api.token` on Linux, `%APPDATA%\LabelLite\api.token` on Windows).
+  (`~/.config/bartender-lite/api.token` on Linux, `%APPDATA%\bartender-lite\api.token` on Windows).
 - Every `/api/v1/*` call needs `Authorization: Bearer <token>`.
 - `GET /healthz` is public.
 
@@ -341,10 +341,10 @@ text use a **raster** printer profile.
   and adjust offset X/Y in 0.5 mm steps. If the printer feeds extra labels,
   check the media sensor type and gap distance.
 - If the app closed unexpectedly, choose **Restore draft** on the next start.
-  Drafts are in `~/.config/LabelLite/draft.json` on Linux and
-  `%APPDATA%\LabelLite\draft.json` on Windows.
-- The workspace database lives in `~/.config/LabelLite/labellite.db` on Linux and
-  `%APPDATA%\LabelLite\labellite.db` on Windows.
+  Drafts are in `~/.config/bartender-lite/draft.json` on Linux and
+  `%APPDATA%\bartender-lite\draft.json` on Windows.
+- The workspace database lives in `~/.config/bartender-lite/bartender-lite.db` on Linux and
+  `%APPDATA%\bartender-lite\bartender-lite.db` on Windows.
 
 ---
 

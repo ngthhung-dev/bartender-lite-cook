@@ -35,7 +35,7 @@ Terminal=false
 Categories=Graphics;
 MimeType=application/vnd.sld+json;
 `, exe)
-	if err := os.WriteFile(filepath.Join(appDir, "labellite.desktop"), []byte(desktop), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(appDir, "bartender-lite.desktop"), []byte(desktop), 0o644); err != nil {
 		return err
 	}
 	mime := `<?xml version="1.0" encoding="UTF-8"?>
@@ -50,6 +50,6 @@ MimeType=application/vnd.sld+json;
 		return err
 	}
 	_ = exec.Command("update-mime-database", filepath.Join(home, ".local", "share", "mime")).Run()
-	_ = exec.Command("xdg-mime", "default", "labellite.desktop", "application/vnd.sld+json").Run()
+	_ = exec.Command("xdg-mime", "default", "bartender-lite.desktop", "application/vnd.sld+json").Run()
 	return nil
 }

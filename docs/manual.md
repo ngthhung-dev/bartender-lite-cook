@@ -21,25 +21,25 @@ Download the Windows installer from [GitHub Releases](https://github.com/ngthhun
 The installer installs under:
 
 ```text
-C:\Program Files\ngthhung\Label Lite by ngthhung
+C:\Program Files\bartender-lite
 ```
 
 It creates Start Menu and Desktop shortcuts and registers the `.sld` file
 association. Uninstall through **Settings → Apps → Installed apps**.
 
-Uninstalling keeps your templates and database in `%APPDATA%\Label Lite`.
+Uninstalling keeps your templates and database in `%APPDATA%\bartender-lite`.
 
 ### Linux
 
 ```bash
-chmod +x LabelLite-x86_64.AppImage
-./LabelLite-x86_64.AppImage
+chmod +x bartender-lite-x86_64.AppImage
+./bartender-lite-x86_64.AppImage
 ```
 
 If FUSE is not available:
 
 ```bash
-./LabelLite-x86_64.AppImage --appimage-extract-and-run
+./bartender-lite-x86_64.AppImage --appimage-extract-and-run
 ```
 
 The AppImage bundles GTK3 and WebKitGTK; the host does not need WebKit

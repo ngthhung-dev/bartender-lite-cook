@@ -48,7 +48,7 @@ func main() {
 			Theme: windows.Light,
 		},
 		Linux: &linux.Options{
-			ProgramName:      "labellite",
+			ProgramName:      "bartender-lite",
 			Icon:             appIcon,
 			WebviewGpuPolicy: linux.WebviewGpuPolicyOnDemand,
 		},

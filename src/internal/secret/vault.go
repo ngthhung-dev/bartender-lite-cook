@@ -63,7 +63,7 @@ func keyFile() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "LabelLite", "master.key"), nil
+	return filepath.Join(dir, "bartender-lite", "master.key"), nil
 }
 
 // Encrypt returns a versioned base64 payload.

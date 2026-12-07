@@ -7,8 +7,8 @@ src/frontend/package.json.md5
 src/node_modules
 src/dist
 src/AppDir
-src/LabelLite.desktop
-src/labellite.png
+src/bartender-lite.desktop
+src/bartender-lite.png
 src/jobs
 # Release binaries are uploaded as GitHub release assets. The AppImage is
 # larger than GitHub's 100 MiB per-file limit and is not committed to Git.

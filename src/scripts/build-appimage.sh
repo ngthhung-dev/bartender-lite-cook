@@ -6,15 +6,15 @@
 # patched to /tmp/sld-wk4, which AppRun symlinks into the mounted AppDir.
 #
 # Usage: ./scripts/build-appimage.sh
-# Output: dist/LabelLite-x86_64.AppImage
+# Output: dist/bartender-lite-x86_64.AppImage
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS="${LABELLITE_APPIMAGE_TOOLS:-$HOME/appimage-tools}"
 cd "$ROOT"
 
-if [ ! -x build/bin/LabelLite ]; then
-  echo "build/bin/LabelLite not found; run 'wails build' first" >&2
+if [ ! -x build/bin/bartender-lite ]; then
+  echo "build/bin/bartender-lite not found; run 'wails build' first" >&2
   exit 1
 fi
 
@@ -32,17 +32,17 @@ ln -sf appimagetool-x86_64.AppImage appimagetool
 ln -sf linuxdeploy-plugin-gtk.sh linuxdeploy-plugin-gtk
 
 cd "$ROOT"
-rm -rf AppDir dist/LabelLite-x86_64.AppImage
+rm -rf AppDir dist/bartender-lite-x86_64.AppImage
 mkdir -p AppDir/usr/bin
-cp build/bin/LabelLite AppDir/usr/bin/LabelLite
-cp build/appicon.png labellite.png
-cat > LabelLite.desktop <<'DESKTOP'
+cp build/bin/bartender-lite AppDir/usr/bin/bartender-lite
+cp build/appicon.png bartender-lite.png
+cat > bartender-lite.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=Label Lite by ngthhung
 Comment=Design and print labels
-Exec=LabelLite
-Icon=labellite
+Exec=bartender-lite
+Icon=bartender-lite
 Categories=Graphics;Office;
 Terminal=false
 DESKTOP
@@ -50,9 +50,9 @@ DESKTOP
 export PATH="$TOOLS:$PATH"
 export APPIMAGE_EXTRACT_AND_RUN=1
 linuxdeploy --appdir AppDir --plugin gtk \
-  --executable AppDir/usr/bin/LabelLite \
-  --desktop-file LabelLite.desktop \
-  --icon-file labellite.png
+  --executable AppDir/usr/bin/bartender-lite \
+  --desktop-file bartender-lite.desktop \
+  --icon-file bartender-lite.png
 
 # WebKit helper processes and injected bundle.
 mkdir -p AppDir/usr/libexec AppDir/usr/lib/webkit2gtk-4.0
@@ -70,9 +70,9 @@ grep -v -E 'libgvfsdbus|libgioremote-volume-monitor' \
 cp -a /usr/lib64/libdconf.so.1* AppDir/usr/lib/ 2>/dev/null || true
 
 # Example templates and datasets shipped with the AppImage.
-rm -rf AppDir/usr/share/labellite/examples
-mkdir -p AppDir/usr/share/labellite/examples
-cp -a examples/. AppDir/usr/share/labellite/examples/
+rm -rf AppDir/usr/share/bartender-lite/examples
+mkdir -p AppDir/usr/share/bartender-lite/examples
+cp -a examples/. AppDir/usr/share/bartender-lite/examples/
 
 # WebKitGTK release builds bake the helper directory into libwebkit2gtk and
 # ignore WEBKIT_EXEC_PATH. Replace that string in place (same length rule).
@@ -117,13 +117,13 @@ if [ -L "$WK_LINK" ] || [ -e "$WK_LINK" ]; then
 fi
 ln -sfn "$HERE/usr/libexec/webkit2gtk-4.0" "$WK_LINK"
 
-exec "$HERE/usr/bin/LabelLite" "$@"
+exec "$HERE/usr/bin/bartender-lite" "$@"
 APPRUN
 chmod +x AppDir/AppRun
 
-ARCH=x86_64 appimagetool --no-appstream AppDir dist/LabelLite-x86_64.AppImage
+ARCH=x86_64 appimagetool --no-appstream AppDir dist/bartender-lite-x86_64.AppImage
 
 # Keep the release folder self-contained alongside the AppImage.
 rm -rf dist/examples
 cp -a examples dist/examples
-sha256sum dist/LabelLite-x86_64.AppImage
+sha256sum dist/bartender-lite-x86_64.AppImage

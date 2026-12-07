@@ -5,7 +5,7 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "LabelLite"
+    !define INFO_PROJECTNAME "bartender-lite"
 !endif
 !ifndef INFO_COMPANYNAME
     !define INFO_COMPANYNAME "ngthhung"

@@ -107,7 +107,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force ../out | Out-Null
-          Copy-Item build/bin/LabelLite-amd64-installer.exe "../out/LabelLite-$env:V-win-x64-setup.exe"
+          Copy-Item build/bin/bartender-lite-amd64-installer.exe "../out/bartender-lite-$env:V-win-x64-setup.exe"
           Get-ChildItem ../out
 
       - uses: actions/upload-artifact@v5
@@ -132,4 +132,4 @@ jobs:
           ls -la out
           gh release create "v$V" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Label Lite $V" \
-            --notes "Bộ cài Windows (x64): LabelLite-$V-win-x64-setup.exe"
+            --notes "Bộ cài Windows (x64): bartender-lite-$V-win-x64-setup.exe"

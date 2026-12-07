@@ -22,4 +22,4 @@ build-windows: frontend
 	wails build -platform windows/amd64 -skipbindings
 
 clean:
-	rm -rf build/bin frontend/dist AppDir LabelLite.desktop labellite.png
+	rm -rf build/bin frontend/dist AppDir bartender-lite.desktop bartender-lite.png

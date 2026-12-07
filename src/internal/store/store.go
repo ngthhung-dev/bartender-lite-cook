@@ -25,7 +25,7 @@ func DefaultPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "LabelLite", "labellite.db"), nil
+	return filepath.Join(dir, "bartender-lite", "bartender-lite.db"), nil
 }
 
 // Open opens (and migrates) the workspace database.
