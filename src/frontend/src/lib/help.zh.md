@@ -5,7 +5,7 @@ Bartender Lite（作者 ngthhung）是一款适用于 Windows 和 Linux 的免�
 
 ## 工具栏：主要按钮
 
-### 导入打印机代码
+### 导入
 把 **标签打印机的命令代码** 转换成可在程序中编辑的标签。
 标签打印机接收自己语言的文本命令：**ZPL**（Zebra）、**TSPL**
 （TSC、Xprinter、Gprinter 等）、**EPL**（旧款 Zebra），例如
@@ -321,7 +321,7 @@ ERP、MES 或外部脚本也可以调用本地集成 API（`POST /api/v1/print`�
 
 ## 10. 导入打印机代码
 
-**导入代码** 接受 ZPL、EPL 和 TSPL，可以粘贴或从文件读取。
+**导入** 接受 ZPL、EPL 和 TSPL，可以粘贴或从文件读取。
 Bartender Lite 为支持的命令创建可编辑对象，对无法表示的命令
 （例如栅格图形或厂商专用扩展）给出警告。自动检测会尝试所有支持的语言。
 

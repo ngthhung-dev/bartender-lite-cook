@@ -8,7 +8,7 @@ hoặc trong **Cài đặt → Giới thiệu → Ngôn ngữ**.
 
 ## Thanh công cụ: các nút chính
 
-### Nhập mã máy in
+### Nhập
 Chuyển **mã lệnh của máy in tem** thành nhãn để chỉnh trong app.
 Máy in tem nhận chuỗi lệnh theo ngôn ngữ riêng: **ZPL** (Zebra), **TSPL**
 (TSC, Xprinter, Gprinter…), **EPL** (Zebra đời cũ), ví dụ
@@ -361,7 +361,7 @@ Lưu ý thực tế:
 
 ## 10. Nhập mã máy in
 
-**Nhập mã máy in** nhận ZPL, EPL và TSPL, dán vào hoặc tải từ tệp.
+**Nhập** nhận ZPL, EPL và TSPL, dán vào hoặc tải từ tệp.
 Bartender Lite tạo đối tượng sửa được cho các lệnh được hỗ trợ và báo cảnh báo cho
 lệnh không chuyển được (ví dụ ảnh raster hoặc lệnh riêng của hãng).
 Tự nhận dạng thử lần lượt mọi ngôn ngữ được hỗ trợ.

@@ -81,6 +81,8 @@ export interface AppApi {
   GetConnectors(): Promise<Connector[]>
   SaveConnector(connector: Connector): Promise<Connector>
   DeleteConnector(id: string): Promise<void>
+  DeleteConnectors(ids: string[]): Promise<void>
+  SetConnectorOrder(ids: string[]): Promise<Connector[]>
   RunConnectorNow(id: string): Promise<string>
   ValidateTemplate(template: Template, data: Record<string, unknown> | null, index: number): Promise<ValidationIssue[]>
   SaveDraft(template: Template): Promise<void>
@@ -92,6 +94,8 @@ const sampleTemplate = sampleTemplateJson as unknown as Template
 
 // Printers deleted in the browser preview (memory only).
 const mockHiddenPrinters = new Set<string>()
+// Automations saved in the browser preview (memory only).
+let mockConnectors: Connector[] = []
 // Printer order chosen in the browser preview (memory only).
 let mockPrinterOrder: string[] = []
 
@@ -383,13 +387,28 @@ const mockApi: AppApi = {
     // Browser preview is stateless.
   },
   async GetConnectors() {
-    return [] as Connector[]
+    return clone(mockConnectors)
   },
   async SaveConnector(connector: Connector) {
-    return { ...connector, id: connector.id || `conn_${Date.now()}` }
+    const saved = { ...connector, id: connector.id || `conn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` }
+    const i = mockConnectors.findIndex((c) => c.id === saved.id)
+    if (i >= 0) mockConnectors[i] = saved
+    else mockConnectors.push(saved)
+    return clone(saved)
   },
-  async DeleteConnector() {
-    // stateless browser preview
+  async DeleteConnector(id: string) {
+    mockConnectors = mockConnectors.filter((c) => c.id !== id)
+  },
+  async DeleteConnectors(ids: string[]) {
+    mockConnectors = mockConnectors.filter((c) => !ids.includes(c.id))
+  },
+  async SetConnectorOrder(ids: string[]) {
+    const rank = (id: string) => (ids.indexOf(id) < 0 ? Number.MAX_SAFE_INTEGER : ids.indexOf(id))
+    mockConnectors = mockConnectors
+      .map((c, i) => ({ c, i }))
+      .sort((a, b) => rank(a.c.id) - rank(b.c.id) || a.i - b.i)
+      .map(({ c }) => c)
+    return clone(mockConnectors)
   },
   async RunConnectorNow() {
     return 'browser preview: skipped'

@@ -47,6 +47,9 @@
     PanelLeftOpen,
     PanelRight,
     PanelRightOpen,
+    Pause,
+    Pencil,
+    GripVertical,
     Play,
     Power,
     Printer,
@@ -1578,6 +1581,186 @@
       query: '',
       lastRun: '',
       lastStatus: '',
+    }
+  }
+
+  // Several automations at once: tick them, then enable / pause / run /
+  // duplicate / delete / edit shared fields together.
+  type ConnectorBulk = {
+    enabled: 'keep' | 'on' | 'off'
+    template: string
+    printerId: string
+    intervalSeconds: string
+    address: string
+  }
+  let connectorChecked = $state<string[]>([])
+  let connectorDeleteArmed = $state(false)
+  let connectorBulk = $state<ConnectorBulk | null>(null)
+  let checkedConnectors = $derived(connectors.filter((c) => connectorChecked.includes(c.id)))
+
+  function toggleConnectorChecked(id: string, on: boolean) {
+    connectorChecked = on ? [...connectorChecked.filter((x) => x !== id), id] : connectorChecked.filter((x) => x !== id)
+    connectorDeleteArmed = false
+  }
+
+  function toggleAllConnectors(on: boolean) {
+    connectorChecked = on ? connectors.map((c) => c.id) : []
+    connectorDeleteArmed = false
+  }
+
+  function openConnectorBulk() {
+    connectorBulk = { enabled: 'keep', template: '', printerId: '', intervalSeconds: '', address: '' }
+    connectorDeleteArmed = false
+  }
+
+  async function runConnectorBulk(label: string, each: (c: Connector) => Promise<unknown>) {
+    const list = checkedConnectors.map((c) => $state.snapshot(c) as Connector)
+    if (!list.length) return
+    connectorBusy = true
+    connectorError = ''
+    let done = 0
+    try {
+      for (const c of list) {
+        await each(c)
+        done++
+      }
+      status = `${label} · ${done}`
+    } catch (err) {
+      connectorError = String(err)
+    } finally {
+      await refreshConnectors()
+      if (editingConnector?.id) {
+        const fresh = connectors.find((c) => c.id === editingConnector!.id)
+        editingConnector = fresh ? { ...fresh } : newConnector()
+      }
+      connectorChecked = connectorChecked.filter((id) => connectors.some((c) => c.id === id))
+      connectorBusy = false
+    }
+  }
+
+  function setCheckedEnabled(enabled: boolean) {
+    return runConnectorBulk(enabled ? 'Automations enabled' : 'Automations paused', (c) =>
+      c.enabled === enabled ? Promise.resolve() : api.SaveConnector({ ...c, enabled }),
+    )
+  }
+
+  function runCheckedNow() {
+    return runConnectorBulk('Automations run', (c) => api.RunConnectorNow(c.id))
+  }
+
+  async function duplicateChecked() {
+    const copies = new Map<string, string>()
+    await runConnectorBulk('Automations duplicated', async (c) => {
+      const copy = await api.SaveConnector({
+        ...c,
+        id: '',
+        name: `${c.name} (copy)`,
+        enabled: false,
+        lastRun: '',
+        lastStatus: '',
+      })
+      copies.set(c.id, copy.id)
+    })
+    if (!copies.size) return
+    // Put each copy right below its original.
+    const ids: string[] = []
+    const copyIds = new Set(copies.values())
+    for (const c of connectors) {
+      if (copyIds.has(c.id)) continue
+      ids.push(c.id)
+      const copy = copies.get(c.id)
+      if (copy) ids.push(copy)
+    }
+    try {
+      connectors = await api.SetConnectorOrder(ids)
+    } catch (err) {
+      connectorError = String(err)
+    }
+    connectorChecked = [...copyIds]
+  }
+
+  async function deleteChecked() {
+    if (!connectorDeleteArmed) {
+      connectorDeleteArmed = true
+      return
+    }
+    connectorDeleteArmed = false
+    const ids = [...connectorChecked]
+    connectorBusy = true
+    connectorError = ''
+    try {
+      await api.DeleteConnectors(ids)
+      if (editingConnector && ids.includes(editingConnector.id)) editingConnector = newConnector()
+      connectorChecked = []
+      connectorBulk = null
+      status = `Automations deleted · ${ids.length}`
+    } catch (err) {
+      connectorError = String(err)
+    } finally {
+      await refreshConnectors()
+      connectorBusy = false
+    }
+  }
+
+  async function applyConnectorBulk() {
+    const bulk = connectorBulk
+    if (!bulk) return
+    const interval = Number(bulk.intervalSeconds)
+    if (bulk.intervalSeconds.trim() && (!Number.isFinite(interval) || interval < 5)) {
+      connectorError = 'Interval must be at least 5 seconds'
+      return
+    }
+    await runConnectorBulk('Automations updated', (c) => {
+      const next = { ...c }
+      if (bulk.enabled !== 'keep') next.enabled = bulk.enabled === 'on'
+      if (bulk.template.trim()) next.template = bulk.template.trim()
+      if (bulk.printerId) next.printerId = bulk.printerId
+      if (bulk.intervalSeconds.trim()) next.intervalSeconds = Math.round(interval)
+      if (bulk.address.trim()) next.address = bulk.address.trim()
+      return api.SaveConnector(next)
+    })
+    if (!connectorError) connectorBulk = null
+  }
+
+  // Drag to reorder automations.
+  let connectorDragId = $state<string | null>(null)
+  let connectorDropTarget = $state<{ id: string; after: boolean } | null>(null)
+
+  function connectorDragOver(e: DragEvent, id: string) {
+    if (!connectorDragId) return
+    e.preventDefault()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    connectorDropTarget = id === connectorDragId ? null : { id, after: e.clientY > box.top + box.height / 2 }
+  }
+
+  function endConnectorDrag() {
+    connectorDragId = null
+    connectorDropTarget = null
+  }
+
+  async function dropConnector(e: DragEvent) {
+    e.preventDefault()
+    const dragId = connectorDragId
+    const target = connectorDropTarget
+    endConnectorDrag()
+    if (!dragId || !target || target.id === dragId) return
+    // Dragging a ticked row moves every ticked row together.
+    const moving = connectorChecked.includes(dragId)
+      ? connectors.filter((c) => connectorChecked.includes(c.id))
+      : connectors.filter((c) => c.id === dragId)
+    if (moving.some((c) => c.id === target.id)) return
+    const rest = connectors.filter((c) => !moving.includes(c))
+    const at = rest.findIndex((c) => c.id === target.id)
+    if (at < 0) return
+    rest.splice(target.after ? at + 1 : at, 0, ...moving)
+    const before = connectors
+    connectors = rest
+    try {
+      connectors = await api.SetConnectorOrder(rest.map((c) => c.id))
+    } catch (err) {
+      connectors = before
+      connectorError = String(err)
     }
   }
 
@@ -3540,7 +3723,7 @@
       <div class="tb-group">
         <button class="tb-btn" title="Import ZPL / EPL / TSPL printer code" onclick={openCodeImport}>
           <FileCode2 size={16} />
-          <span>Import code</span>
+          <span>Import</span>
         </button>
         <div class="tb-menu-wrap">
           <button
@@ -5777,9 +5960,84 @@
           <div class="connector-grid">
             <div class="connector-list">
               <div class="sql-title"><Workflow size={14} /> Saved automations</div>
+              {#if connectors.length}
+                <div class="connector-bulk">
+                  <label class="connector-check" title="Select all">
+                    <input
+                      type="checkbox"
+                      checked={connectorChecked.length > 0 && connectorChecked.length === connectors.length}
+                      indeterminate={connectorChecked.length > 0 && connectorChecked.length < connectors.length}
+                      onchange={(e) => toggleAllConnectors(e.currentTarget.checked)}
+                    />
+                  </label>
+                  {#if connectorChecked.length}
+                    <span class="connector-count">{connectorChecked.length} selected</span>
+                    <button class="mini-action" title="Edit selected" onclick={openConnectorBulk} disabled={connectorBusy}>
+                      <Pencil size={13} />
+                    </button>
+                    <button class="mini-action" title="Enable selected" onclick={() => setCheckedEnabled(true)} disabled={connectorBusy}>
+                      <Power size={13} />
+                    </button>
+                    <button class="mini-action" title="Pause selected" onclick={() => setCheckedEnabled(false)} disabled={connectorBusy}>
+                      <Pause size={13} />
+                    </button>
+                    <button class="mini-action" title="Run selected now" onclick={runCheckedNow} disabled={connectorBusy}>
+                      <Play size={13} />
+                    </button>
+                    <button class="mini-action" title="Duplicate selected" onclick={duplicateChecked} disabled={connectorBusy}>
+                      <CopyPlus size={13} />
+                    </button>
+                    <button
+                      class="mini-action danger"
+                      class:armed={connectorDeleteArmed}
+                      title={connectorDeleteArmed ? 'Click again to delete' : 'Delete selected'}
+                      onclick={deleteChecked}
+                      disabled={connectorBusy}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  {:else}
+                    <span class="connector-count muted">Select all · drag to reorder</span>
+                  {/if}
+                </div>
+              {/if}
               {#each connectors as connector (connector.id)}
-                <div class="connector-row" class:selected={editingConnector?.id === connector.id}>
-                  <button class="connector-main" onclick={() => (editingConnector = { ...connector })}>
+                <div
+                  class="connector-row"
+                  class:selected={editingConnector?.id === connector.id && !connectorBulk}
+                  class:checked={connectorChecked.includes(connector.id)}
+                  class:dragging={connectorDragId === connector.id ||
+                    (!!connectorDragId && connectorChecked.includes(connectorDragId) && connectorChecked.includes(connector.id))}
+                  class:drop-before={connectorDropTarget?.id === connector.id && !connectorDropTarget.after}
+                  class:drop-after={connectorDropTarget?.id === connector.id && connectorDropTarget.after}
+                  role="listitem"
+                  draggable={connectors.length > 1}
+                  ondragstart={(e) => {
+                    connectorDragId = connector.id
+                    if (e.dataTransfer) {
+                      e.dataTransfer.effectAllowed = 'move'
+                      e.dataTransfer.setData('text/plain', connector.id)
+                    }
+                  }}
+                  ondragover={(e) => connectorDragOver(e, connector.id)}
+                  ondrop={dropConnector}
+                  ondragend={endConnectorDrag}
+                >
+                  <span class="connector-grip" title="Drag to change the order"><GripVertical size={13} /></span>
+                  <label class="connector-check">
+                    <input
+                      type="checkbox"
+                      checked={connectorChecked.includes(connector.id)}
+                      onchange={(e) => toggleConnectorChecked(connector.id, e.currentTarget.checked)}
+                    />
+                  </label>
+                  <button
+                    class="connector-main"
+                    onclick={() => {
+                      connectorBulk = null
+                      editingConnector = { ...connector }
+                    }}
+                  >
                     <strong>{connector.name}</strong>
                     <span>{connector.kind.toUpperCase()} · {connector.enabled ? 'enabled' : 'paused'} · {connector.lastStatus || 'never run'}</span>
                   </button>
@@ -5794,10 +6052,60 @@
                   </button>
                 </div>
               {/each}
-              <button class="btn" onclick={() => (editingConnector = newConnector())}>New automation</button>
+              <button
+                class="btn"
+                onclick={() => {
+                  connectorBulk = null
+                  editingConnector = newConnector()
+                }}>New automation</button
+              >
             </div>
 
-            {#if editingConnector}
+            {#if connectorBulk}
+              <div class="connector-form">
+                <div class="sql-title"><Pencil size={14} /> Edit {checkedConnectors.length} automations</div>
+                <p class="print-hint">Only the fields you fill in are changed; empty fields keep each automation's own value.</p>
+                <label class="field">
+                  <span>Status</span>
+                  <select class="select" bind:value={connectorBulk.enabled}>
+                    <option value="keep">Keep as is</option>
+                    <option value="on">Enabled</option>
+                    <option value="off">Paused</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Template name</span>
+                  <input class="input" bind:value={connectorBulk.template} placeholder="Keep as is" />
+                </label>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Printer</span>
+                    <select class="select" bind:value={connectorBulk.printerId}>
+                      <option value="">Keep as is</option>
+                      {#each printers as printer (printer.id)}<option value={printer.id}>{printer.name}</option>{/each}
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Interval (seconds)</span>
+                    <input class="input" type="number" min="5" bind:value={connectorBulk.intervalSeconds} placeholder="Keep as is" />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Printer address override (optional)</span>
+                  <input class="input" bind:value={connectorBulk.address} placeholder="Keep as is" />
+                </label>
+                <ul class="connector-bulk-names" data-no-i18n>
+                  {#each checkedConnectors as c (c.id)}<li>{c.name}</li>{/each}
+                </ul>
+                {#if connectorError}<p class="print-error">{connectorError}</p>{/if}
+                <div class="data-toolbar">
+                  <button class="btn primary" onclick={applyConnectorBulk} disabled={connectorBusy || !checkedConnectors.length}>
+                    Apply to {checkedConnectors.length} automations
+                  </button>
+                  <button class="btn" onclick={() => (connectorBulk = null)}>Cancel</button>
+                </div>
+              </div>
+            {:else if editingConnector}
               <div class="connector-form">
                 <div class="field-row">
                   <label class="field">
@@ -7142,6 +7450,81 @@
     padding: 3px;
     border: 1px solid transparent;
     border-radius: var(--radius-md);
+  }
+  .connector-row[draggable='true'] {
+    cursor: grab;
+  }
+  .connector-row.checked {
+    background: var(--accent-soft);
+  }
+  .connector-row.dragging {
+    opacity: 0.45;
+  }
+  .connector-row.drop-before {
+    box-shadow: 0 -2px 0 0 var(--accent-base);
+  }
+  .connector-row.drop-after {
+    box-shadow: 0 2px 0 0 var(--accent-base);
+  }
+  .connector-grip {
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+  }
+  .connector-check {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    cursor: pointer;
+  }
+  .connector-check input {
+    width: 13px;
+    height: 13px;
+    margin: 0;
+  }
+  .connector-bulk {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 2px 3px 2px 20px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .connector-count {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .connector-count.muted {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .connector-bulk .mini-action {
+    width: 26px;
+    height: 24px;
+  }
+  .mini-action.danger.armed {
+    color: #fff;
+    background: var(--danger-base);
+    border-color: var(--danger-base);
+  }
+  .mini-action:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .connector-bulk-names {
+    max-height: 90px;
+    margin: 0;
+    padding: 6px 8px 6px 22px;
+    overflow: auto;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 11px;
   }
   .connector-row.selected {
     border-color: var(--accent-base);

@@ -5,7 +5,7 @@ This help covers the basic workflow. Press **F1** at any time to reopen it.
 
 ## Toolbar: the main buttons
 
-### Import code
+### Import
 Turns **label-printer command code** into a label you can edit.
 Label printers take text commands in their own language: **ZPL** (Zebra),
 **TSPL** (TSC, Xprinter, Gprinter…), **EPL** (older Zebra), for example
@@ -358,7 +358,7 @@ Practical notes:
 
 ## 10. Import printer code
 
-**Import code** accepts ZPL, EPL and TSPL, either pasted or from a file.
+**Import** accepts ZPL, EPL and TSPL, either pasted or from a file.
 Bartender Lite creates editable objects for supported commands and reports warnings for
 commands it cannot represent (for example raster graphics or vendor-specific
 extensions). Auto-detect tries every supported language.

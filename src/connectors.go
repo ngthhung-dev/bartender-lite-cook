@@ -15,12 +15,61 @@ import (
 	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
-// GetConnectors returns saved file/SQL automations.
+// Automation order chosen by dragging in the Automations window
+// (comma-separated ids). Automations missing from it follow, by name.
+const connectorOrderKey = "connector_order"
+
+func connectorID(c store.Connector) string { return c.ID }
+
+// GetConnectors returns saved file/SQL automations in the saved order.
 func (a *App) GetConnectors() ([]store.Connector, error) {
 	if a.store == nil {
 		return nil, fmt.Errorf("workspace store is unavailable")
 	}
-	return a.store.ListConnectors()
+	list, err := a.store.ListConnectors()
+	if err != nil {
+		return nil, err
+	}
+	return orderByID(list, connectorID, a.idListSetting(connectorOrderKey)), nil
+}
+
+// SetConnectorOrder saves the order of the automation list (ids, first to
+// last) and returns the list in that order.
+func (a *App) SetConnectorOrder(ids []string) ([]store.Connector, error) {
+	if a.store == nil {
+		return nil, fmt.Errorf("workspace store is unavailable")
+	}
+	list, err := a.store.ListConnectors()
+	if err != nil {
+		return nil, err
+	}
+	known := map[string]bool{}
+	for _, c := range list {
+		known[c.ID] = true
+	}
+	clean := make([]string, 0, len(ids))
+	for _, id := range ids {
+		if known[id] {
+			clean = append(clean, id)
+		}
+	}
+	if err := a.store.SetSetting(connectorOrderKey, strings.Join(clean, ",")); err != nil {
+		return nil, err
+	}
+	return a.GetConnectors()
+}
+
+// DeleteConnectors removes several automations at once.
+func (a *App) DeleteConnectors(ids []string) error {
+	if a.store == nil {
+		return fmt.Errorf("workspace store is unavailable")
+	}
+	for _, id := range ids {
+		if err := a.store.DeleteConnector(id); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // SaveConnector creates or updates an automation.
