@@ -79,12 +79,12 @@ func TestRenderedBarcodesDecode(t *testing.T) {
 	}
 	if got, err := oned.NewCode128Reader().Decode(bmp, nil); err != nil {
 		t.Fatalf("code128 decode: %v", err)
-	} else if got.GetText() != "LL-2026-000123" {
+	} else if got.GetText() != "BL-2026-000123" {
 		t.Fatalf("code128 = %q", got.GetText())
 	}
 	if got, err := qrcode.NewQRCodeReader().Decode(bmp, nil); err != nil {
 		t.Fatalf("qr decode: %v", err)
-	} else if got.GetText() != "https://labellite.local/o/000123" {
+	} else if got.GetText() != "https://bartenderlite.local/o/000123" {
 		t.Fatalf("qr = %q", got.GetText())
 	}
 }
@@ -94,7 +94,7 @@ func TestBarcodeSymbologies(t *testing.T) {
 		sym  string
 		data string
 	}{
-		{"code128", "LL-000123"},
+		{"code128", "BL-000123"},
 		{"code39", "SLD000123"},
 		{"code93", "SLD000123"},
 		{"ean13", "5901234123457"},
@@ -102,10 +102,10 @@ func TestBarcodeSymbologies(t *testing.T) {
 		{"upca", "036000291452"},
 		{"itf", "123456"},
 		{"codabar", "A123456A"},
-		{"qr", "https://labellite.local/o/000123"},
-		{"datamatrix", "LL-000123"},
-		{"pdf417", "LL-000123"},
-		{"aztec", "LL-000123"},
+		{"qr", "https://bartenderlite.local/o/000123"},
+		{"datamatrix", "BL-000123"},
+		{"pdf417", "BL-000123"},
+		{"aztec", "BL-000123"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.sym, func(t *testing.T) {

@@ -1,4 +1,4 @@
-"""Generate the Label Lite app icon (PNG, ICO, SVG).
+"""Generate the Bartender Lite app icon (PNG, ICO, SVG).
 
 Run from the src/ folder with Python + Pillow:
     python scripts/make_icon.py

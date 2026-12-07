@@ -1,6 +1,6 @@
 # Third-party notices
 
-Label Lite is built with open-source software. This file is a summary; the full
+Bartender Lite is built with open-source software. This file is a summary; the full
 license text for each component is distributed with that component or at its
 upstream repository.
 
@@ -44,12 +44,12 @@ upstream projects and from the AppImage release source bundle.
 
 Windows builds use the Microsoft Edge WebView2 Runtime. WebView2 is a
 Microsoft component governed by Microsoft’s terms; it is installed through
-the Microsoft bootstrapper and is not relicensed by Label Lite.
+the Microsoft bootstrapper and is not relicensed by Bartender Lite.
 
 ## NSIS
 
 Windows installers are produced with NSIS (zlib/libpng license). NSIS is a
-build tool and is not part of the Label Lite runtime.
+build tool and is not part of the Bartender Lite runtime.
 
 ## Reporting
 

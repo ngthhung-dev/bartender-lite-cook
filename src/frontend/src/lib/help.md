@@ -1,19 +1,19 @@
-# Label Lite — Quick help
+# Bartender Lite — Quick help
 
-Label Lite by ngthhung is a free label designer for Windows and Linux.
+Bartender Lite by ngthhung is a free label designer for Windows and Linux.
 This help covers the basic workflow. Press **F1** at any time to reopen it.
 
 ## 1. Start a label
 
 - **New** creates a blank label. If the current document has unsaved changes,
-  Label Lite asks whether to save first.
+  Bartender Lite asks whether to save first.
 - **Open** loads a `.sld` template.
 - **Save** updates the current document. If it was opened from a `.sld` file,
   the file is updated too.
 - **Save As** writes a new `.sld` file and switches the document to it.
 - The **Size preset** and **Stock** lists include common shipping sizes
   (2×3, 2×4, 4×4.25, 4×6, 4×8, 6×3, 6×8, A4, A5, A6, A7, Letter) and Custom.
-- While a document has unsaved changes, Label Lite autosaves a draft every ~1 second.
+- While a document has unsaved changes, Bartender Lite autosaves a draft every ~1 second.
   If the app closes unexpectedly, the next start offers **Restore draft** or
   **Discard draft**. Autosave never overwrites the original `.sld` file; only
   **Save** does.
@@ -66,7 +66,7 @@ style and data binding.
 
 ## 5. Data fields and databases
 
-Open **Data** to load records. Label Lite is not tied to a particular database or
+Open **Data** to load records. Bartender Lite is not tied to a particular database or
 industry; any table with columns works:
 
 - CSV, TSV, JSON and Excel (`.xlsx` / `.xlsm`).
@@ -103,7 +103,7 @@ Dynamic tokens work without a dataset column:
 If a dataset has a column with the same name (for example `serial` or `date`),
 the column value wins over the dynamic token.
 
-Label Lite validates the current record as you edit: missing fields, text that does
+Bartender Lite validates the current record as you edit: missing fields, text that does
 not fit its box and invalid barcodes appear as an **issue** count in the status
 bar. Click it to review; the print dialog also shows a warning before sending.
 
@@ -172,7 +172,7 @@ extra formats only when needed.
 | Codabar | Digits and `- $ : / . +`, optional A–D start/stop characters. |
 | QR / Data Matrix / PDF417 / Aztec | Text or URL; keep within the 2D capacity (about 1.5–2.9 KB depending on format). |
 
-When you switch symbology, Label Lite validates the current data. If it is not valid
+When you switch symbology, Bartender Lite validates the current data. If it is not valid
 for the new format, a valid sample is inserted automatically and a note is
 shown under **Data**. You can then replace it with your own value. The inline
 red message explains the rule when data is invalid; the status-bar validation
@@ -196,7 +196,7 @@ Practical notes:
   URLs, Data Matrix for small industrial labels.
 - Native ZPL/TSPL supports a subset of formats; unsupported formats
   automatically use the raster path for exact output.
-- Labelary lists more ZPL symbologies than Label Lite implements. Label Lite currently
+- Labelary lists more ZPL symbologies than Bartender Lite implements. Bartender Lite currently
   supports Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, ITF, ITF-14,
   Codabar, QR, Data Matrix, PDF417 and Aztec. Printer-specific formats can be
   added later without changing the template format.
@@ -208,7 +208,7 @@ Practical notes:
   place while the next record is prepared.
 - **Print** sends the label to the selected printer. Use **Copies** and the
   print scope (current record or all records) as needed.
-- If the same label content was already printed, Label Lite shows a duplicate warning
+- If the same label content was already printed, Bartender Lite shows a duplicate warning
   and lets you choose **Print anyway** or cancel. **Settings → Print history**
   lists recent prints and can be cleared.
 - For a batch, **Cancel remaining** stops before the next label. Labels already
@@ -246,13 +246,13 @@ Practical notes:
 ## 10. Import printer code
 
 **Import code** accepts ZPL, EPL and TSPL, either pasted or from a file.
-Label Lite creates editable objects for supported commands and reports warnings for
+Bartender Lite creates editable objects for supported commands and reports warnings for
 commands it cannot represent (for example raster graphics or vendor-specific
 extensions). Auto-detect tries every supported language.
 
 ## 11. Integration API
 
-Label Lite can run a small local HTTP API while the desktop app is open. It is
+Bartender Lite can run a small local HTTP API while the desktop app is open. It is
 **disabled by default**. Enable it in **Settings → Integration API** only when
 an ERP, MES, script or automation needs to submit print jobs over HTTP.
 
@@ -307,7 +307,7 @@ Fields:
 - `data` keys match `{{field}}` placeholders or legacy `binding.field` names.
 
 The API only prints; it does not upload or edit templates, and it does not
-query databases. The template must be open or saved in the Label Lite workspace.
+query databases. The template must be open or saved in the Bartender Lite workspace.
 Successful API prints are recorded in **Print history**. For CJK/Vietnamese
 text use a **raster** printer profile.
 
@@ -333,7 +333,7 @@ text use a **raster** printer profile.
 - If an imported template is blank, check the warning list: the source may use
   commands that are not represented yet.
 - If CJK text shows boxes, install a CJK font (for example Noto Sans CJK,
-  Microsoft YaHei, Malgun Gothic, Meiryo or Droid Sans Fallback). Label Lite also
+  Microsoft YaHei, Malgun Gothic, Meiryo or Droid Sans Fallback). Bartender Lite also
   tries these automatically.
 - If a printer prints garbled text in native mode, switch the printer to
   **raster** mode for exact Unicode output.
@@ -348,7 +348,7 @@ text use a **raster** printer profile.
 
 ---
 
-Label Lite by ngthhung — Copyright © 2026 ngthhung · ngthhung.dev@gmail.com · 0968 799 365.
+Bartender Lite by ngthhung — Copyright © 2026 ngthhung · ngthhung.dev@gmail.com · 0968 799 365.
 
 Based on SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN,
-licensed under GPL-3.0-or-later. Label Lite is not an official SLD release.
+licensed under GPL-3.0-or-later. Bartender Lite is not an official SLD release.

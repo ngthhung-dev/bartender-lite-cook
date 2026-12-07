@@ -12,15 +12,15 @@
   },
   "info": {
     "companyName": "ngthhung",
-    "productName": "Label Lite by ngthhung",
+    "productName": "Bartender Lite by ngthhung",
     "productVersion": "1.0.0",
     "copyright": "Copyright © 2026 ngthhung",
     "comments": "Label design and printing. Based on SLD – Simple Label Designer (GPL-3.0).",
     "fileAssociations": [
       {
         "ext": "sld",
-        "name": "LabelLite.Template",
-        "description": "Label Lite Template",
+        "name": "BartenderLite.Template",
+        "description": "Bartender Lite Template",
         "iconName": "appicon"
       }
     ]

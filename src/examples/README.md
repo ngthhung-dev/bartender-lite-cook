@@ -11,7 +11,7 @@ Files:
 
 Try it:
 
-1. Start Label Lite and open `it-asset-a7/it-asset-a7.sld`.
+1. Start Bartender Lite and open `it-asset-a7/it-asset-a7.sld`.
 2. Open **Data**.
 3. In **SQLite CMDB (read-only)** choose `it-asset-a7/cmdb.sqlite`.
 4. Run:
@@ -75,7 +75,7 @@ All use 203 dpi and `Noto Sans`.
 
 ### Run a generic template
 
-1. Open the `.sld` template in Label Lite.
+1. Open the `.sld` template in Bartender Lite.
 2. Open **Data → Import CSV / JSON / Excel**.
 3. Select the matching sample file.
 4. Use the Data table to switch records, then print or preview.

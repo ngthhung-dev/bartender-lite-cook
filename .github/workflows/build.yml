@@ -131,5 +131,5 @@ jobs:
         run: |
           ls -la out
           gh release create "v$V" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Label Lite $V" \
+            --title "Bartender Lite $V" \
             --notes "Bộ cài Windows (x64): bartender-lite-$V-win-x64-setup.exe"

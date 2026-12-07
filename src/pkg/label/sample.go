@@ -41,8 +41,8 @@ func SampleTemplate() *Template {
 				Style: Style{Fill: "#111827"},
 			},
 			{
-				ID: "brand", Type: ElementText, Name: "Brand", X: 8, Y: 3, W: 60, H: 8, Z: 2,
-				Text:  "LABEL LITE",
+				ID: "brand", Type: ElementText, Name: "Brand", X: 8, Y: 3, W: 84, H: 8, Z: 2,
+				Text:  "BARTENDER LITE",
 				Style: Style{FontFamily: "Noto Sans", FontSizePt: 18, Bold: true, Color: "#ffffff", Align: "left"},
 			},
 			{
@@ -87,12 +87,12 @@ func SampleTemplate() *Template {
 			},
 			{
 				ID: "barcode-main", Type: ElementBarcode, Name: "Order barcode", X: 8, Y: 64, W: 84, H: 18, Z: 3,
-				Barcode: &Barcode{Symbology: "code128", Data: "LL-2026-000123", ShowText: true},
+				Barcode: &Barcode{Symbology: "code128", Data: "BL-2026-000123", ShowText: true},
 				Style:   Style{Color: "#000000"},
 			},
 			{
 				ID: "qr", Type: ElementBarcode, Name: "Tracking QR", X: 58, Y: 88, W: 34, H: 34, Z: 3,
-				Barcode: &Barcode{Symbology: "qr", Data: "https://labellite.local/o/000123"},
+				Barcode: &Barcode{Symbology: "qr", Data: "https://bartenderlite.local/o/000123"},
 				Style:   Style{Color: "#000000"},
 			},
 			{

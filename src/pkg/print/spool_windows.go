@@ -39,7 +39,7 @@ func spoolPrint(queue string, payload []byte) error {
 	}
 	defer procClosePrinter.Call(uintptr(handle))
 
-	docName, _ := syscall.UTF16PtrFromString("Label Lite label")
+	docName, _ := syscall.UTF16PtrFromString("Bartender Lite label")
 	datatype, _ := syscall.UTF16PtrFromString("RAW")
 	info := docInfo1{DocName: docName, Datatype: datatype}
 	if ret, _, callErr := procStartDocPrinter.Call(uintptr(handle), 1, uintptr(unsafe.Pointer(&info))); ret == 0 {

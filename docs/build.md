@@ -86,7 +86,7 @@ src/dist/examples/
 
 ```bash
 cd src
-go run ./cmd/ll-vprinter -listen 127.0.0.1:9100 -out ./jobs
+go run ./cmd/bl-vprinter -listen 127.0.0.1:9100 -out ./jobs
 ```
 
 Jobs are written as raw files under `jobs/`.

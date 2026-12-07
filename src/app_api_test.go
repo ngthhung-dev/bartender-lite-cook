@@ -9,7 +9,7 @@ import (
 
 func TestIntegrationAPIDefaultOffAndToggle(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("LABELLITE_API_ADDR", "127.0.0.1:0")
+	t.Setenv("BARTENDERLITE_API_ADDR", "127.0.0.1:0")
 	a := NewApp()
 	st, err := store.Open(filepath.Join(t.TempDir(), "workspace.db"))
 	if err != nil {

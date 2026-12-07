@@ -1,6 +1,6 @@
 # Build assets
 
-Label Lite builds for **Windows** and **Linux** only. macOS build assets are intentionally
+Bartender Lite builds for **Windows** and **Linux** only. macOS build assets are intentionally
 not kept in this repository.
 
 - `appicon.png` — source icon used by Wails/AppImage.

@@ -1,6 +1,6 @@
-# Label Lite frontend
+# Bartender Lite frontend
 
-Svelte 5 + TypeScript + Vite UI for the Label Lite desktop app.
+Svelte 5 + TypeScript + Vite UI for the Bartender Lite desktop app.
 
 ```bash
 npm ci

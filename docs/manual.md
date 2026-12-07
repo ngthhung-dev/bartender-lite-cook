@@ -1,4 +1,4 @@
-# Label Lite by ngthhung — User manual
+# Bartender Lite by ngthhung — User manual
 
 This manual covers the standalone desktop app. For architecture, connector and
 build details, see the other documents linked from the README.
@@ -47,7 +47,7 @@ development packages.
 
 ## 3. First launch
 
-Label Lite starts with a blank label by default. This prevents an old template from
+Bartender Lite starts with a blank label by default. This prevents an old template from
 reopening unexpectedly.
 
 To start from an example:
@@ -140,7 +140,7 @@ file:/tmp/job.zpl      file test sink
 A virtual printer for testing:
 
 ```bash
-cd src && go run ./cmd/ll-vprinter -listen 127.0.0.1:9100 -out ./jobs
+cd src && go run ./cmd/bl-vprinter -listen 127.0.0.1:9100 -out ./jobs
 ```
 
 The print dialog supports batch copies, history, duplicate warnings and
@@ -222,7 +222,7 @@ Fix validation errors before printing production labels.
 - Reinstall with the latest installer.
 - Check Windows Event Viewer / application logs.
 
-### File association does not open Label Lite
+### File association does not open Bartender Lite
 
 - Reinstall with the installer.
 - Check `HKCU\Software\Classes\.sld`.

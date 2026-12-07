@@ -1,10 +1,10 @@
-# Label Lite by ngthhung
+# Bartender Lite by ngthhung
 
-<img src="docs/icon-preview.png" width="96" align="right" alt="Label Lite icon">
+<img src="docs/icon-preview.png" width="96" align="right" alt="Bartender Lite icon">
 
 **Phần mềm thiết kế và in tem nhãn miễn phí cho Windows.**
 
-Label Lite dùng để thiết kế tem nhãn (mã vạch, QR, chữ tiếng Việt, ảnh, bảng)
+Bartender Lite dùng để thiết kế tem nhãn (mã vạch, QR, chữ tiếng Việt, ảnh, bảng)
 và in ra máy in tem như Zebra (ZD220, GK420t…), TSC (TE300…) qua mạng, USB
 hoặc hàng đợi in Windows.
 

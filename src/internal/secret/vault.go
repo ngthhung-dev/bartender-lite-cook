@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	keyringService = "labellite"
+	keyringService = "bartenderlite"
 	keyringUser    = "master-key"
 )
 

@@ -145,9 +145,9 @@ let mockApiEnabled = false
 const mockApi: AppApi = {
   async GetAppInfo() {
     return {
-      name: 'Label Lite',
+      name: 'Bartender Lite',
       company: 'ngthhung',
-      product: 'Label Lite by ngthhung',
+      product: 'Bartender Lite by ngthhung',
       version: '1.0.0',
       copyright: 'Copyright © 2026 ngthhung',
       website: 'https://github.com/ngthhung-dev/bartender-lite-cook',

@@ -1,12 +1,12 @@
--- Label Lite demo schema for Microsoft SQL Server 2022.
+-- Bartender Lite demo schema for Microsoft SQL Server 2022.
 -- Run as a sysadmin (for example sa) in a *test* environment.
 -- Change the reader password before use.
 
-IF DB_ID('LabelLite_Demo') IS NULL
-    CREATE DATABASE LabelLite_Demo;
+IF DB_ID('BartenderLite_Demo') IS NULL
+    CREATE DATABASE BartenderLite_Demo;
 GO
 
-USE LabelLite_Demo;
+USE BartenderLite_Demo;
 GO
 
 IF OBJECT_ID('dbo.Orders', 'U') IS NULL
@@ -25,24 +25,24 @@ DELETE FROM dbo.Orders;
 GO
 
 INSERT INTO dbo.Orders (OrderNo, Customer, Address, Qty, Lot, Barcode) VALUES
-('SO-1001', N'Nguyễn Văn A', N'123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh', 12, N'A26-001', N'LL-2026-000123'),
-('SO-1002', N'Trần Thị B',  N'45 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 4, N'A26-002', N'LL-2026-000124'),
-('SO-1003', N'Lê Văn C',    N'88 Cách Mạng Tháng 8, Quận 3, TP. Hồ Chí Minh', 8, N'A26-003', N'LL-2026-000125'),
-('SO-1004', N'Phạm Thị D',  N'12 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội', 20, N'A26-004', N'LL-2026-000126'),
-('SO-1005', N'Hoàng Văn E', N'KCN Tân Bình, TP. Hồ Chí Minh', 6, N'A26-005', N'LL-2026-000127');
+('SO-1001', N'Nguyễn Văn A', N'123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh', 12, N'A26-001', N'BL-2026-000123'),
+('SO-1002', N'Trần Thị B',  N'45 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 4, N'A26-002', N'BL-2026-000124'),
+('SO-1003', N'Lê Văn C',    N'88 Cách Mạng Tháng 8, Quận 3, TP. Hồ Chí Minh', 8, N'A26-003', N'BL-2026-000125'),
+('SO-1004', N'Phạm Thị D',  N'12 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội', 20, N'A26-004', N'BL-2026-000126'),
+('SO-1005', N'Hoàng Văn E', N'KCN Tân Bình, TP. Hồ Chí Minh', 6, N'A26-005', N'BL-2026-000127');
 GO
 
 -- Read-only application user.
-IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'labellite_reader')
-    CREATE LOGIN labellite_reader WITH PASSWORD = '<change-me>', CHECK_POLICY = OFF;
+IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'bartenderlite_reader')
+    CREATE LOGIN bartenderlite_reader WITH PASSWORD = '<change-me>', CHECK_POLICY = OFF;
 GO
 
-USE LabelLite_Demo;
+USE BartenderLite_Demo;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'labellite_reader')
-    CREATE USER labellite_reader FOR LOGIN labellite_reader;
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'bartenderlite_reader')
+    CREATE USER bartenderlite_reader FOR LOGIN bartenderlite_reader;
 GO
 
-ALTER ROLE db_datareader ADD MEMBER labellite_reader;
+ALTER ROLE db_datareader ADD MEMBER bartenderlite_reader;
 GO

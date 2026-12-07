@@ -194,7 +194,7 @@
   let connectorError = $state('')
   let editingConnector = $state<Connector | null>(null)
   let selectedSourceId = $state('')
-  let sourceName = $state('Local Label Lite')
+  let sourceName = $state('Local Bartender Lite')
   let printScope = $state<'current' | 'all'>('current')
   let printCheck = $state<PrintCheck | null>(null)
   let batchPrintCheck = $state<BatchPrintCheck | null>(null)
@@ -228,8 +228,8 @@
   let sqlitePath = $state('')
   let sqliteQuery = $state('SELECT * FROM cmdb_assets')
   let sqlServer = $state('127.0.0.1:1433')
-  let sqlDatabase = $state('LabelLite_Demo')
-  let sqlUser = $state('labellite_reader')
+  let sqlDatabase = $state('BartenderLite_Demo')
+  let sqlUser = $state('bartenderlite_reader')
   let sqlPassword = $state('')
   let sqlEncrypt = $state(true)
   let sqlQuery = $state('SELECT TOP 50 OrderNo, Customer, Address, Qty, Lot FROM dbo.Orders ORDER BY OrderNo')
@@ -1689,7 +1689,7 @@
       h: 30,
       rotation: 0,
       z: nextZ(),
-      barcode: { symbology: 'qr', data: 'https://labellite.local/o/000123', errorCorrection: 'M' },
+      barcode: { symbology: 'qr', data: 'https://bartenderlite.local/o/000123', errorCorrection: 'M' },
       style: { color: '#000000' },
     }
     template.elements.push(el)
@@ -3762,7 +3762,7 @@
   <footer class="statusbar">
     <span class="status-item">Version {appInfo?.version ?? '—'}</span>
     <span class="status-sep"></span>
-    <span class="status-item">{appInfo?.product ?? 'Label Lite by ngthhung'}</span>
+    <span class="status-item">{appInfo?.product ?? 'Bartender Lite by ngthhung'}</span>
     <span class="status-sep"></span>
     <span class="status-item">{template ? `${template.size.widthMm} × ${template.size.heightMm} mm` : '—'}</span>
     <span class="status-item">{template?.dpi ?? '—'} dpi</span>
@@ -4331,10 +4331,10 @@
 
   {#if helpOpen}
     <div class="modal-backdrop">
-      <div class="modal help-modal" role="dialog" aria-modal="true" aria-label="Label Lite help" tabindex="-1">
+      <div class="modal help-modal" role="dialog" aria-modal="true" aria-label="Bartender Lite help" tabindex="-1">
         <header class="modal-head">
           <div>
-            <h2>Label Lite quick help</h2>
+            <h2>Bartender Lite quick help</h2>
             <p>Basic workflow, data fields, preview/print and shortcuts. Press Esc to close.</p>
           </div>
           <button class="modal-close" title="Close" onclick={() => (helpOpen = false)}>×</button>
@@ -4398,7 +4398,7 @@
         <header class="modal-head">
           <div>
             <h2>Recover unsaved changes?</h2>
-            <p>Label Lite found an autosaved draft from an earlier session.</p>
+            <p>Bartender Lite found an autosaved draft from an earlier session.</p>
           </div>
         </header>
         <div class="modal-body">
@@ -4587,7 +4587,7 @@
                   </div>
                 </label>
               {:else}
-                <p class="print-error">Enabled but not running. Check the address/port and restart Label Lite.</p>
+                <p class="print-error">Enabled but not running. Check the address/port and restart Bartender Lite.</p>
               {/if}
             {:else}
               <p class="print-hint">
@@ -4619,7 +4619,7 @@
 
           <section class="settings-section">
             <h3>About</h3>
-            <div class="settings-row"><span>Product</span><strong>{appInfo?.product ?? 'Label Lite by ngthhung'}</strong></div>
+            <div class="settings-row"><span>Product</span><strong>{appInfo?.product ?? 'Bartender Lite by ngthhung'}</strong></div>
             <div class="settings-row"><span>Author</span><strong>{appInfo?.company ?? 'ngthhung'}</strong></div>
             <div class="settings-row"><span>Version</span><strong>{appInfo?.version ?? '—'}</strong></div>
             <div class="settings-row"><span>Email</span><code>{appInfo?.email ?? 'ngthhung.dev@gmail.com'}</code></div>
@@ -5111,7 +5111,7 @@
                   </div>
                   <p class="print-hint">POST {apiInfo.url}/api/v1/print · Header: Authorization: Bearer &lt;token&gt;</p>
                 {:else}
-                  <p class="print-hint">API is enabled but not running. Check the address/port and restart Label Lite.</p>
+                  <p class="print-hint">API is enabled but not running. Check the address/port and restart Bartender Lite.</p>
                 {/if}
               {:else}
                 <p class="print-hint">Integration API is disabled. Enable it in Settings when you need HTTP print jobs.</p>
@@ -5168,7 +5168,7 @@
             </div>
             <label class="field">
               <span>Connection name</span>
-              <input class="input" bind:value={sourceName} placeholder="Local Label Lite" />
+              <input class="input" bind:value={sourceName} placeholder="Local Bartender Lite" />
             </label>
             <div class="data-grid">
               <label class="field">
@@ -5277,7 +5277,7 @@
             <span>Copies</span>
             <input class="input" type="number" min="1" max="99" bind:value={copies} />
           </label>
-          <p class="print-hint">v1 sends a raster job. Use the Label Lite virtual printer for testing.</p>
+          <p class="print-hint">v1 sends a raster job. Use the Bartender Lite virtual printer for testing.</p>
           {#if printError}
             <p class="print-error">{printError}</p>
           {/if}

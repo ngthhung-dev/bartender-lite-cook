@@ -12,7 +12,7 @@ func TestQRNativeUsesErrorCorrection(t *testing.T) {
 		Size: label.Size{WidthMM: 50, HeightMM: 30}, DPI: 203,
 		Elements: []label.Element{{
 			ID: "qr", Type: label.ElementBarcode, X: 4, Y: 4, W: 22, H: 22,
-			Barcode: &label.Barcode{Symbology: "qr", Data: "LL-000123", ErrorCorrection: "H"},
+			Barcode: &label.Barcode{Symbology: "qr", Data: "BL-000123", ErrorCorrection: "H"},
 			Style:   label.Style{Color: "#000000"},
 		}},
 	}
@@ -21,7 +21,7 @@ func TestQRNativeUsesErrorCorrection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(out), "^FDHA,LL-000123") {
+	if !strings.Contains(string(out), "^FDHA,BL-000123") {
 		t.Fatalf("ZPL QR level missing: %s", out)
 	}
 	tpl.Elements[0].Barcode.ErrorCorrection = ""

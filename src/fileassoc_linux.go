@@ -28,7 +28,7 @@ func registerFileAssociation() error {
 	}
 	desktop := fmt.Sprintf(`[Desktop Entry]
 Type=Application
-Name=Label Lite by ngthhung
+Name=Bartender Lite by ngthhung
 Comment=Design and print labels
 Exec="%s" %%f
 Terminal=false
@@ -41,7 +41,7 @@ MimeType=application/vnd.sld+json;
 	mime := `<?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/vnd.sld+json">
-    <comment>Label Lite template</comment>
+    <comment>Bartender Lite template</comment>
     <glob pattern="*.sld"/>
   </mime-type>
 </mime-info>

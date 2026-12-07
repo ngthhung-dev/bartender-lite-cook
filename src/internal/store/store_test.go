@@ -66,8 +66,8 @@ func TestDataSources(t *testing.T) {
 
 	d := DataSource{
 		ID: "ds_local", Name: "Local SLD", Kind: "sqlserver",
-		Server: "127.0.0.1:1433", Database: "LabelLite_Demo",
-		Username: "labellite_reader", Query: "SELECT TOP 10 * FROM dbo.Orders",
+		Server: "127.0.0.1:1433", Database: "BartenderLite_Demo",
+		Username: "bartenderlite_reader", Query: "SELECT TOP 10 * FROM dbo.Orders",
 		PasswordEnc: "v1:encrypted",
 	}
 	if err := s.SaveDataSource(d); err != nil {
@@ -188,7 +188,7 @@ func TestDataSourceEncryptRoundTrip(t *testing.T) {
 	defer st.Close()
 	ds := DataSource{
 		ID: "ds_encrypt", Name: "Encrypted", Kind: "sqlserver",
-		Server: "127.0.0.1:1433", Database: "LabelLite_Demo", Username: "labellite_reader",
+		Server: "127.0.0.1:1433", Database: "BartenderLite_Demo", Username: "bartenderlite_reader",
 		Query: "SELECT 1", Encrypt: true,
 	}
 	if err := st.SaveDataSource(ds); err != nil {

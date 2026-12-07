@@ -1,6 +1,6 @@
 # Đóng góp
 
-Label Lite là phần mềm tự do theo **GPL-3.0-or-later** (dựa trên SLD – Simple
+Bartender Lite là phần mềm tự do theo **GPL-3.0-or-later** (dựa trên SLD – Simple
 Label Designer của CORESYSTEM VN). Mọi đóng góp được nhận theo cùng giấy phép.
 
 ## Trước khi mở PR

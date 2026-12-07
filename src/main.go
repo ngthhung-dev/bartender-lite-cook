@@ -23,7 +23,7 @@ func main() {
 	app.SetInitialFile(findSLDPath(os.Args[1:]))
 
 	err := wails.Run(&options.App{
-		Title:     "Label Lite by ngthhung",
+		Title:     "Bartender Lite by ngthhung",
 		Width:     1440,
 		Height:    850,
 		MinWidth:  1100,
@@ -36,7 +36,7 @@ func main() {
 		OnShutdown:       app.shutdown,
 		OnBeforeClose:    app.beforeClose,
 		SingleInstanceLock: &options.SingleInstanceLock{
-			UniqueId: "vn.ngthhung.labellite",
+			UniqueId: "vn.ngthhung.bartenderlite",
 			OnSecondInstanceLaunch: func(data options.SecondInstanceData) {
 				go app.HandleSecondInstance(data.Args)
 			},

@@ -256,7 +256,7 @@ func (a *App) shutdown(_ context.Context) {
 	}
 }
 
-// SetWindowTitle sets the native title to "<document> | Label Lite by ngthhung".
+// SetWindowTitle sets the native title to "<document> | Bartender Lite by ngthhung".
 func (a *App) SetWindowTitle(name string) {
 	if a.ctx == nil {
 		return
@@ -273,7 +273,7 @@ func (a *App) OpenTemplateFile() (*label.Template, error) {
 	path, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
 		Title: "Open label template",
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Label Lite template (*.sld)", Pattern: "*.sld"},
+			{DisplayName: "Bartender Lite template (*.sld)", Pattern: "*.sld"},
 		},
 	})
 	if err != nil {
@@ -340,7 +340,7 @@ func (a *App) ExportTemplateFile(t *label.Template) (string, error) {
 		Title:           "Export label template",
 		DefaultFilename: name + ".sld",
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Label Lite template (*.sld)", Pattern: "*.sld"},
+			{DisplayName: "Bartender Lite template (*.sld)", Pattern: "*.sld"},
 		},
 	})
 	if err != nil {
@@ -585,7 +585,7 @@ func (a *App) startIntegrationAPI() error {
 		token = loaded
 		a.apiToken = token
 	}
-	addr := strings.TrimSpace(os.Getenv("LABELLITE_API_ADDR"))
+	addr := strings.TrimSpace(os.Getenv("BARTENDERLITE_API_ADDR"))
 	if addr == "" {
 		addr = "127.0.0.1:7465"
 	}
@@ -920,7 +920,7 @@ func (a *App) SaveTemplateAs(t *label.Template) (*SaveTemplateAsResult, error) {
 		Title:           "Save label template as",
 		DefaultFilename: name + ".sld",
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Label Lite template (*.sld)", Pattern: "*.sld"},
+			{DisplayName: "Bartender Lite template (*.sld)", Pattern: "*.sld"},
 		},
 	})
 	if err != nil {
@@ -1402,7 +1402,7 @@ func (a *App) SetDefaultPrinter(id string) error {
 	return a.store.SetSetting("default_printer", id)
 }
 
-// OpenConfigFolder opens the Label Lite config directory in the OS file manager.
+// OpenConfigFolder opens the Bartender Lite config directory in the OS file manager.
 func (a *App) OpenConfigFolder() error {
 	dir := a.configDir
 	if dir == "" {

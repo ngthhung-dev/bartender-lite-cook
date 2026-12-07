@@ -44,7 +44,7 @@
       "name": "Brand",
       "x": 8,
       "y": 3,
-      "w": 60,
+      "w": 84,
       "h": 8,
       "rotation": 0,
       "z": 2,
@@ -55,7 +55,7 @@
         "align": "left",
         "color": "#ffffff"
       },
-      "text": "LABEL LITE"
+      "text": "BARTENDER LITE"
     },
     {
       "id": "brand-sub",
@@ -220,7 +220,7 @@
       },
       "barcode": {
         "symbology": "code128",
-        "data": "LL-2026-000123",
+        "data": "BL-2026-000123",
         "showText": true
       }
     },
@@ -239,7 +239,7 @@
       },
       "barcode": {
         "symbology": "qr",
-        "data": "https://labellite.local/o/000123"
+        "data": "https://bartenderlite.local/o/000123"
       }
     },
     {

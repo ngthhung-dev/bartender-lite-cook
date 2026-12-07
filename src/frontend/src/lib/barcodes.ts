@@ -12,19 +12,19 @@ export interface BarcodeDef {
 }
 
 export const BARCODE_DEFS: BarcodeDef[] = [
-  { id: 'code128', group: '1D', common: true, label: 'Code 128', sample: 'LL-000123', rule: 'Printable ASCII, variable length.' },
-  { id: 'code39', group: '1D', common: true, label: 'Code 39', sample: 'LL-000123', rule: '0-9, A-Z, space, - . $ / + %. Use uppercase; * is reserved.' },
+  { id: 'code128', group: '1D', common: true, label: 'Code 128', sample: 'BL-000123', rule: 'Printable ASCII, variable length.' },
+  { id: 'code39', group: '1D', common: true, label: 'Code 39', sample: 'BL-000123', rule: '0-9, A-Z, space, - . $ / + %. Use uppercase; * is reserved.' },
   { id: 'ean13', group: '1D', common: true, label: 'EAN-13', sample: '123456789012', rule: '12 digits (check digit added automatically) or 13 digits with a valid check digit.' },
   { id: 'ean8', group: '1D', common: true, label: 'EAN-8', sample: '1234567', rule: '7 digits (check digit added automatically) or 8 digits with a valid check digit.' },
   { id: 'upca', group: '1D', common: true, label: 'UPC-A', sample: '012345678905', rule: '12 digits with a valid check digit.' },
-  { id: 'code93', group: '1D', common: false, label: 'Code 93', sample: 'LL-000123', rule: '0-9, A-Z, space, - . $ / + %. Use uppercase.' },
+  { id: 'code93', group: '1D', common: false, label: 'Code 93', sample: 'BL-000123', rule: '0-9, A-Z, space, - . $ / + %. Use uppercase.' },
   { id: 'itf', group: '1D', common: false, label: 'ITF (Interleaved 2 of 5)', sample: '123456', rule: 'Digits only, even number of digits.' },
   { id: 'itf14', group: '1D', common: false, label: 'ITF-14 (EAN-14)', sample: '1234567890123', rule: '13 digits (check digit added automatically) or 14 digits with a valid check digit.' },
   { id: 'codabar', group: '1D', common: false, label: 'Codabar', sample: 'A123456A', rule: 'Digits and - $ : / . +, with optional A-D start/stop characters.' },
-  { id: 'qr', group: '2D', common: true, label: 'QR Code', sample: 'https://labellite.local/o/000123', rule: 'Text or URL, up to about 2,900 bytes.' },
-  { id: 'datamatrix', group: '2D', common: true, label: 'Data Matrix', sample: 'LL-000123', rule: 'Text, up to about 1,500 bytes.' },
-  { id: 'pdf417', group: '2D', common: false, label: 'PDF417', sample: 'LL-000123', rule: 'Text, up to about 1,800 bytes.' },
-  { id: 'aztec', group: '2D', common: false, label: 'Aztec', sample: 'LL-000123', rule: 'Text, up to about 1,900 bytes.' },
+  { id: 'qr', group: '2D', common: true, label: 'QR Code', sample: 'https://bartenderlite.local/o/000123', rule: 'Text or URL, up to about 2,900 bytes.' },
+  { id: 'datamatrix', group: '2D', common: true, label: 'Data Matrix', sample: 'BL-000123', rule: 'Text, up to about 1,500 bytes.' },
+  { id: 'pdf417', group: '2D', common: false, label: 'PDF417', sample: 'BL-000123', rule: 'Text, up to about 1,800 bytes.' },
+  { id: 'aztec', group: '2D', common: false, label: 'Aztec', sample: 'BL-000123', rule: 'Text, up to about 1,900 bytes.' },
 ]
 
 export const DEFAULT_BARCODE_IDS = BARCODE_DEFS.filter((def) => def.common).map((def) => def.id)

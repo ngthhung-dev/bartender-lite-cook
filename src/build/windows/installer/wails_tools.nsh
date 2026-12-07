@@ -11,7 +11,7 @@
     !define INFO_COMPANYNAME "ngthhung"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "Label Lite by ngthhung"
+    !define INFO_PRODUCTNAME "Bartender Lite by ngthhung"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "1.0.0"
@@ -239,7 +239,7 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
 !macro wails.associateFiles
     ; Create file associations
     
-      !insertmacro APP_ASSOCIATE "sld" "LabelLite.Template" "Label Lite Template" "$INSTDIR\appicon.ico" "Open with ${INFO_PRODUCTNAME}" "$INSTDIR\${PRODUCT_EXECUTABLE} $\"%1$\""
+      !insertmacro APP_ASSOCIATE "sld" "BartenderLite.Template" "Bartender Lite Template" "$INSTDIR\appicon.ico" "Open with ${INFO_PRODUCTNAME}" "$INSTDIR\${PRODUCT_EXECUTABLE} $\"%1$\""
 
       File "..\appicon.ico"
     
@@ -248,7 +248,7 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
 !macro wails.unassociateFiles
     ; Delete app associations
     
-      !insertmacro APP_UNASSOCIATE "sld" "LabelLite.Template"
+      !insertmacro APP_UNASSOCIATE "sld" "BartenderLite.Template"
 
       Delete "$INSTDIR\appicon.ico"
     

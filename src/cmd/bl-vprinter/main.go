@@ -36,7 +36,7 @@ func main() {
 		os.Exit(1)
 	}
 	defer ln.Close()
-	fmt.Printf("Label Lite virtual printer listening on %s\n", *listen)
+	fmt.Printf("Bartender Lite virtual printer listening on %s\n", *listen)
 	if jobDelay > 0 {
 		fmt.Printf("simulating %.0f mm/s: %s per label (%.2f labels/s)\n",
 			*speed, jobDelay.Round(time.Millisecond), float64(time.Second)/float64(jobDelay))

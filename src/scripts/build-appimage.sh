@@ -10,7 +10,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLS="${LABELLITE_APPIMAGE_TOOLS:-$HOME/appimage-tools}"
+TOOLS="${BARTENDERLITE_APPIMAGE_TOOLS:-$HOME/appimage-tools}"
 cd "$ROOT"
 
 if [ ! -x build/bin/bartender-lite ]; then
@@ -39,7 +39,7 @@ cp build/appicon.png bartender-lite.png
 cat > bartender-lite.desktop <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=Label Lite by ngthhung
+Name=Bartender Lite by ngthhung
 Comment=Design and print labels
 Exec=bartender-lite
 Icon=bartender-lite
@@ -60,7 +60,7 @@ cp -a /usr/libexec/webkit2gtk-4.0 AppDir/usr/libexec/
 cp -a /usr/lib64/webkit2gtk-4.0/injected-bundle AppDir/usr/lib/webkit2gtk-4.0/
 
 # Keep GIO modules in sync with bundled GLib; drop gvfs modules that need a
-# non-standard libgvfscommon path and are not used by Label Lite.
+# non-standard libgvfscommon path and are not used by Bartender Lite.
 mkdir -p AppDir/usr/lib/gio
 cp -a /usr/lib64/gio/modules AppDir/usr/lib/gio/modules
 rm -f AppDir/usr/lib/gio/modules/libgvfsdbus.so \
@@ -105,9 +105,9 @@ export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
 # Native Wayland + WebKitGTK can deliver pointer coordinates with a vertical
 # offset (CSD/frame), which makes canvas objects hard to select. Use XWayland
-# by default when it is available; set LABELLITE_USE_WAYLAND=1 to force native
+# by default when it is available; set BARTENDERLITE_USE_WAYLAND=1 to force native
 # Wayland for testing.
-if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] && [ "${LABELLITE_USE_WAYLAND:-0}" != "1" ]; then
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] && [ "${BARTENDERLITE_USE_WAYLAND:-0}" != "1" ]; then
   export GDK_BACKEND=x11
 fi
 

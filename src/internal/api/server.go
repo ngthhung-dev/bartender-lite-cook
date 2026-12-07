@@ -84,7 +84,7 @@ func (s *Server) URL() string {
 }
 
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "labellite"})
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "bartenderlite"})
 }
 
 func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
