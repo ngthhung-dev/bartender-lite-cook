@@ -4027,7 +4027,6 @@
         {validationIssues.length} issue{validationIssues.length === 1 ? '' : 's'}
       </button>
     {/if}
-    <button class="status-help" type="button" title="Open help (F1)" onclick={() => (helpOpen = true)}>F1 · Help</button>
     <span class="status-item">{status}</span>
   </footer>
 
@@ -6257,19 +6256,6 @@
   }
   .status-spacer {
     flex: 1;
-  }
-  .status-help {
-    padding: 0 2px;
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 11px;
-    cursor: pointer;
-    text-decoration: underline dotted;
-    text-underline-offset: 2px;
-  }
-  .status-help:hover {
-    color: var(--accent-base);
   }
   .status-warning {
     display: inline-flex;
