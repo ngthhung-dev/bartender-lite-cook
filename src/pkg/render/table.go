@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/fogleman/gg"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
 func drawTable(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) error {

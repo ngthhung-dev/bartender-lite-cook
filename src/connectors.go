@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ngthhung-dev/label-lite/internal/store"
-	"github.com/ngthhung-dev/label-lite/pkg/dataset"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/internal/store"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/dataset"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
 // GetConnectors returns saved file/SQL automations.

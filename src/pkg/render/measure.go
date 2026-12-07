@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/fogleman/gg"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 	"golang.org/x/text/unicode/norm"
 )
 

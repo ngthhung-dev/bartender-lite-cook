@@ -9,7 +9,7 @@ import (
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/oned"
 	"github.com/makiuchi-d/gozxing/qrcode"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
 func TestRenderSample(t *testing.T) {

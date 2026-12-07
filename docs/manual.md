@@ -16,7 +16,7 @@ build details, see the other documents linked from the README.
 
 ### Windows
 
-Download the Windows installer from [GitHub Releases](https://github.com/ngthhung-dev/label-lite/releases).
+Download the Windows installer from [GitHub Releases](https://github.com/ngthhung-dev/bartender-lite-cook/releases).
 
 The installer installs under:
 

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/render"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/render"
 )
 
 // Issue is one validation finding.

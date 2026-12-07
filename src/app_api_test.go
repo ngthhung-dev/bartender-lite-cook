@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ngthhung-dev/label-lite/internal/store"
+	"github.com/ngthhung-dev/bartender-lite-cook/internal/store"
 )
 
 func TestIntegrationAPIDefaultOffAndToggle(t *testing.T) {

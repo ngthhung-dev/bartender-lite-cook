@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
 func TestCMDBExampleTemplate(t *testing.T) {

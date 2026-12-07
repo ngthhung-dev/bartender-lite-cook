@@ -8,8 +8,8 @@ import (
 	"image/png"
 	"strings"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/render"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/render"
 )
 
 // Render draws the template at the profile DPI and encodes it for the target

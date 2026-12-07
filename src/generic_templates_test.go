@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ngthhung-dev/label-lite/pkg/dataset"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/render"
-	"github.com/ngthhung-dev/label-lite/pkg/validate"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/dataset"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/render"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/validate"
 )
 
 func TestGenericExampleTemplates(t *testing.T) {

@@ -150,7 +150,7 @@ const mockApi: AppApi = {
       product: 'Label Lite by ngthhung',
       version: '1.0.0',
       copyright: 'Copyright © 2026 ngthhung',
-      website: 'https://github.com/ngthhung-dev/label-lite',
+      website: 'https://github.com/ngthhung-dev/bartender-lite-cook',
       email: 'ngthhung.dev@gmail.com',
       phone: '0968 799 365',
       basedOn: 'Dựa trên SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN (GPL-3.0). Không phải bản SLD chính thức.',

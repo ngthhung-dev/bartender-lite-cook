@@ -22,17 +22,17 @@ import (
 	"time"
 
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
-	sldapi "github.com/ngthhung-dev/label-lite/internal/api"
-	"github.com/ngthhung-dev/label-lite/internal/branding"
-	"github.com/ngthhung-dev/label-lite/internal/secret"
-	"github.com/ngthhung-dev/label-lite/internal/store"
-	"github.com/ngthhung-dev/label-lite/pkg/dataset"
-	sldexport "github.com/ngthhung-dev/label-lite/pkg/export"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/labelcode"
-	"github.com/ngthhung-dev/label-lite/pkg/print"
-	"github.com/ngthhung-dev/label-lite/pkg/render"
-	sldvalidate "github.com/ngthhung-dev/label-lite/pkg/validate"
+	sldapi "github.com/ngthhung-dev/bartender-lite-cook/internal/api"
+	"github.com/ngthhung-dev/bartender-lite-cook/internal/branding"
+	"github.com/ngthhung-dev/bartender-lite-cook/internal/secret"
+	"github.com/ngthhung-dev/bartender-lite-cook/internal/store"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/dataset"
+	sldexport "github.com/ngthhung-dev/bartender-lite-cook/pkg/export"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/labelcode"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/print"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/render"
+	sldvalidate "github.com/ngthhung-dev/bartender-lite-cook/pkg/validate"
 )
 
 const appVersion = branding.Version

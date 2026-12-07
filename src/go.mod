@@ -1,4 +1,4 @@
-module github.com/ngthhung-dev/label-lite
+module github.com/ngthhung-dev/bartender-lite-cook
 
 go 1.26.0
 

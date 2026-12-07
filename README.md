@@ -15,7 +15,7 @@ hoặc hàng đợi in Windows.
 ## Tải về
 
 Tải bản cài đặt mới nhất ở
-[GitHub Releases](https://github.com/ngthhung-dev/label-lite/releases/latest).
+[GitHub Releases](https://github.com/ngthhung-dev/bartender-lite-cook/releases/latest).
 Cần Windows 10/11 x64 và Microsoft Edge WebView2 Runtime (bộ cài tự xử lý).
 
 ## Tính năng

@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ngthhung-dev/label-lite/internal/store"
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/internal/store"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
 func TestPrintDuplicateChecks(t *testing.T) {

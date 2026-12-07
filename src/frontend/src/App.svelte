@@ -4624,7 +4624,7 @@
             <div class="settings-row"><span>Version</span><strong>{appInfo?.version ?? '—'}</strong></div>
             <div class="settings-row"><span>Email</span><code>{appInfo?.email ?? 'ngthhung.dev@gmail.com'}</code></div>
             <div class="settings-row"><span>Phone</span><code>{appInfo?.phone ?? '0968 799 365'}</code></div>
-            <div class="settings-row"><span>Website</span><code>{appInfo?.website ?? 'https://github.com/ngthhung-dev/label-lite'}</code></div>
+            <div class="settings-row"><span>Website</span><code>{appInfo?.website ?? 'https://github.com/ngthhung-dev/bartender-lite-cook'}</code></div>
             <div class="settings-row"><span>Copyright</span><span>{appInfo?.copyright ?? 'Copyright © 2026 ngthhung'}</span></div>
             <div class="settings-row"><span>Based on</span><span>{appInfo?.basedOn ?? 'Dựa trên SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN (GPL-3.0). Không phải bản SLD chính thức.'}</span></div>
             <div class="settings-row"><span>Platform</span><strong>{appInfo?.platform ?? '—'}</strong></div>

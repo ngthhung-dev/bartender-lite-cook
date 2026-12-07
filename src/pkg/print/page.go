@@ -6,8 +6,8 @@ import (
 	"image/png"
 	"strings"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/render"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/render"
 )
 
 // renderPageJob renders a media page (one or more label cells) and encodes it

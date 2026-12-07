@@ -3,7 +3,7 @@ package validate
 import (
 	"testing"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
 func TestTemplateFindsMissingOverflowAndBadBarcode(t *testing.T) {

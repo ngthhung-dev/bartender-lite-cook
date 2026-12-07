@@ -13,7 +13,7 @@ const (
 	// Version is replaced by the release workflow (see .github/workflows/build.yml).
 	Version   = "1.0.0"
 	Copyright = "Copyright © 2026 ngthhung"
-	Website   = "https://github.com/ngthhung-dev/label-lite"
+	Website   = "https://github.com/ngthhung-dev/bartender-lite-cook"
 	Email     = "ngthhung.dev@gmail.com"
 	Phone     = "0968 799 365"
 	BasedOn   = "Dựa trên SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN (GPL-3.0). Không phải bản SLD chính thức."

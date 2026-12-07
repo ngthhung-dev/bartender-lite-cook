@@ -11,8 +11,8 @@ import (
 
 	xdraw "golang.org/x/image/draw"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/render"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/render"
 )
 
 // Bytes renders the full media page and encodes it as png, jpeg or pdf.

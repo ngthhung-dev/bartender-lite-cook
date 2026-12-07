@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ngthhung-dev/label-lite/pkg/label"
-	"github.com/ngthhung-dev/label-lite/pkg/print"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
+	"github.com/ngthhung-dev/bartender-lite-cook/pkg/print"
 )
 
 type fakeService struct {
