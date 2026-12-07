@@ -36,3 +36,13 @@ func TestCleanFolderPath(t *testing.T) {
 		t.Error("skipDropFile should skip Office lock and hidden files only")
 	}
 }
+
+func TestOrderByIDEmptyIsNotNil(t *testing.T) {
+	// GetConnectors with no automations must send [] (not null) to the UI.
+	if got := orderByID([]store.Connector{}, connectorID, nil); got == nil {
+		t.Fatal("orderByID returned nil for an empty list")
+	}
+	if got := orderByID(nil, connectorID, []string{"a"}); got == nil {
+		t.Fatal("orderByID returned nil for a nil list")
+	}
+}

@@ -1678,7 +1678,7 @@
       if (copy) ids.push(copy)
     }
     try {
-      connectors = await api.SetConnectorOrder(ids)
+      connectors = (await api.SetConnectorOrder(ids)) ?? []
     } catch (err) {
       connectorError = String(err)
     }
@@ -1763,7 +1763,7 @@
     const before = connectors
     connectors = rest
     try {
-      connectors = await api.SetConnectorOrder(rest.map((c) => c.id))
+      connectors = (await api.SetConnectorOrder(rest.map((c) => c.id))) ?? []
     } catch (err) {
       connectors = before
       connectorError = String(err)
@@ -1772,7 +1772,7 @@
 
   async function refreshConnectors() {
     try {
-      connectors = await api.GetConnectors()
+      connectors = (await api.GetConnectors()) ?? []
     } catch (err) {
       connectorError = String(err)
     }

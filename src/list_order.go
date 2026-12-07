@@ -15,7 +15,9 @@ func orderByID[T any](items []T, id func(T) string, order []string) []T {
 			rank[key] = i
 		}
 	}
-	out := append([]T(nil), items...)
+	// Always a non-nil slice: an empty list must reach the UI as [], not null.
+	out := make([]T, len(items))
+	copy(out, items)
 	sort.SliceStable(out, func(i, j int) bool {
 		ri, iok := rank[id(out[i])]
 		rj, jok := rank[id(out[j])]
