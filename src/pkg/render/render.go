@@ -362,15 +362,14 @@ func drawText(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) err
 		ty += sizePx * 0.22
 	}
 
-	align := gg.AlignLeft
-	switch el.Style.Align {
-	case "center":
-		align = gg.AlignCenter
-	case "right":
-		align = gg.AlignRight
-	}
-
 	highlight := parseColor(el.Style.Highlight)
+	// Put each baseline so the glyphs (ascent + descent) sit in the middle
+	// of their line box; otherwise text drifts down by the descent and
+	// vertical centring looks wrong.
+	m := face.Metrics()
+	ascent := float64(m.Ascent) / 64
+	descent := float64(m.Descent) / 64
+	halfLead := (lineHeight - ascent - descent) / 2
 	for _, line := range lines {
 		lineWidth, _ := dc.MeasureString(line)
 		startX := x
@@ -385,19 +384,20 @@ func drawText(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) err
 			dc.Fill()
 			dc.SetColor(c)
 		}
-		dc.DrawStringWrapped(line, x, ty, 0, 0, w, lineSpacing, align)
+		baseline := ty + halfLead + ascent
+		dc.DrawString(line, startX, baseline)
 		if el.Style.Underline {
 			dc.SetColor(c)
 			dc.SetLineWidth(math.Max(1, sizePx*0.055))
-			dc.MoveTo(startX, ty+lineHeight*0.9)
-			dc.LineTo(startX+lineWidth, ty+lineHeight*0.9)
+			dc.MoveTo(startX, baseline+sizePx*0.12)
+			dc.LineTo(startX+lineWidth, baseline+sizePx*0.12)
 			dc.Stroke()
 		}
 		if el.Style.Strikethrough {
 			dc.SetColor(c)
 			dc.SetLineWidth(math.Max(1, sizePx*0.055))
-			dc.MoveTo(startX, ty+lineHeight*0.55)
-			dc.LineTo(startX+lineWidth, ty+lineHeight*0.55)
+			dc.MoveTo(startX, baseline-sizePx*0.3)
+			dc.LineTo(startX+lineWidth, baseline-sizePx*0.3)
 			dc.Stroke()
 		}
 		ty += lineHeight * lineSpacing

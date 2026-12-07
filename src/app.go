@@ -164,6 +164,7 @@ type App struct {
 	apiEnabled    bool
 	apiToken      string
 	workspacePath string
+	uiLang        string
 	configDir     string
 
 	connectorStop    chan struct{}
@@ -298,7 +299,7 @@ func (a *App) SetWindowTitle(name string) {
 	}
 	name = strings.TrimSpace(name)
 	if name == "" {
-		name = "Untitled"
+		name = a.tr("Untitled", "Chưa đặt tên")
 	}
 	wailsruntime.WindowSetTitle(a.ctx, name+" | "+branding.Product)
 }
@@ -306,9 +307,9 @@ func (a *App) SetWindowTitle(name string) {
 // OpenTemplateFile opens a .sld file using the native picker.
 func (a *App) OpenTemplateFile() (*label.Template, error) {
 	path, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
-		Title: "Open label template",
+		Title: a.tr("Open label template", "Mở mẫu nhãn"),
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Bartender Lite template (*.sld)", Pattern: "*.sld"},
+			{DisplayName: a.tr("Bartender Lite template (*.sld)", "Mẫu Bartender Lite (*.sld)"), Pattern: "*.sld"},
 		},
 	})
 	if err != nil {
@@ -372,10 +373,10 @@ func (a *App) ExportTemplateFile(t *label.Template) (string, error) {
 		name = "label"
 	}
 	path, err := wailsruntime.SaveFileDialog(a.ctx, wailsruntime.SaveDialogOptions{
-		Title:           "Export label template",
+		Title:           a.tr("Export label template", "Xuất mẫu nhãn"),
 		DefaultFilename: name + ".sld",
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Bartender Lite template (*.sld)", Pattern: "*.sld"},
+			{DisplayName: a.tr("Bartender Lite template (*.sld)", "Mẫu Bartender Lite (*.sld)"), Pattern: "*.sld"},
 		},
 	})
 	if err != nil {
@@ -431,16 +432,16 @@ func (a *App) ExportPageAt(t *label.Template, data map[string]any, format string
 	var filters []wailsruntime.FileFilter
 	switch strings.ToLower(format) {
 	case "png":
-		filters = []wailsruntime.FileFilter{{DisplayName: "PNG image (*.png)", Pattern: "*.png"}}
+		filters = []wailsruntime.FileFilter{{DisplayName: a.tr("PNG image (*.png)", "Ảnh PNG (*.png)"), Pattern: "*.png"}}
 	case "jpeg", "jpg":
-		filters = []wailsruntime.FileFilter{{DisplayName: "JPEG image (*.jpg)", Pattern: "*.jpg;*.jpeg"}}
+		filters = []wailsruntime.FileFilter{{DisplayName: a.tr("JPEG image (*.jpg)", "Ảnh JPEG (*.jpg)"), Pattern: "*.jpg;*.jpeg"}}
 	case "pdf":
-		filters = []wailsruntime.FileFilter{{DisplayName: "PDF document (*.pdf)", Pattern: "*.pdf"}}
+		filters = []wailsruntime.FileFilter{{DisplayName: a.tr("PDF document (*.pdf)", "Tài liệu PDF (*.pdf)"), Pattern: "*.pdf"}}
 	default:
 		return "", fmt.Errorf("unsupported export format %q", format)
 	}
 	path, err := wailsruntime.SaveFileDialog(a.ctx, wailsruntime.SaveDialogOptions{
-		Title:           "Export label",
+		Title:           a.tr("Export label", "Xuất nhãn"),
 		DefaultFilename: name + "." + ext,
 		Filters:         filters,
 	})
@@ -499,6 +500,25 @@ func findSLDPath(args []string) string {
 	return ""
 }
 
+// SetUILanguage records the interface language ("vi" or "en") chosen in the
+// app, so native dialogs use it too.
+func (a *App) SetUILanguage(lang string) {
+	a.mu.Lock()
+	a.uiLang = lang
+	a.mu.Unlock()
+}
+
+// tr picks the English or Vietnamese text for native dialogs.
+func (a *App) tr(en, vi string) string {
+	a.mu.RLock()
+	lang := a.uiLang
+	a.mu.RUnlock()
+	if lang == "vi" {
+		return vi
+	}
+	return en
+}
+
 // GetAppInfo returns application metadata.
 func (a *App) GetAppInfo() AppInfo {
 	storage := "memory"
@@ -516,7 +536,7 @@ func (a *App) GetAppInfo() AppInfo {
 		Phone:         branding.Phone,
 		BasedOn:       branding.BasedOn,
 		Platform:      runtime.GOOS + "/" + runtime.GOARCH,
-		UILanguage:    "en",
+		UILanguage:    installerLanguage(),
 		Theme:         "light",
 		Storage:       storage,
 		WorkspacePath: a.workspacePath,
@@ -686,9 +706,9 @@ type ImageAsset struct {
 // ImportImageFile opens a native image picker and returns an embedded data URL.
 func (a *App) ImportImageFile() (*ImageAsset, error) {
 	path, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
-		Title: "Insert image",
+		Title: a.tr("Insert image", "Chèn hình ảnh"),
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Images (*.png, *.jpg, *.jpeg, *.gif, *.svg)", Pattern: "*.png;*.jpg;*.jpeg;*.gif;*.svg"},
+			{DisplayName: a.tr("Images (*.png, *.jpg, *.jpeg, *.gif, *.svg)", "Hình ảnh (*.png, *.jpg, *.jpeg, *.gif, *.svg)"), Pattern: "*.png;*.jpg;*.jpeg;*.gif;*.svg"},
 		},
 	})
 	if err != nil || strings.TrimSpace(path) == "" {
@@ -736,9 +756,9 @@ func (a *App) ImportImageFile() (*ImageAsset, error) {
 // ReadPrinterCodeFile opens a native file picker for ZPL/EPL/TSPL source.
 func (a *App) ReadPrinterCodeFile() (*PrinterCodeFile, error) {
 	path, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
-		Title: "Import printer code",
+		Title: a.tr("Import printer code", "Nhập mã máy in"),
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Printer code (*.zpl, *.epl, *.tspl, *.txt)", Pattern: "*.zpl;*.epl;*.tspl;*.txt"},
+			{DisplayName: a.tr("Printer code (*.zpl, *.epl, *.tspl, *.txt)", "Mã máy in (*.zpl, *.epl, *.tspl, *.txt)"), Pattern: "*.zpl;*.epl;*.tspl;*.txt"},
 		},
 	})
 	if err != nil || strings.TrimSpace(path) == "" {
@@ -952,10 +972,10 @@ func (a *App) SaveTemplateAs(t *label.Template) (*SaveTemplateAsResult, error) {
 		name = "label"
 	}
 	path, err := wailsruntime.SaveFileDialog(a.ctx, wailsruntime.SaveDialogOptions{
-		Title:           "Save label template as",
+		Title:           a.tr("Save label template as", "Lưu mẫu nhãn thành"),
 		DefaultFilename: name + ".sld",
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Bartender Lite template (*.sld)", Pattern: "*.sld"},
+			{DisplayName: a.tr("Bartender Lite template (*.sld)", "Mẫu Bartender Lite (*.sld)"), Pattern: "*.sld"},
 		},
 	})
 	if err != nil {
@@ -1465,9 +1485,9 @@ func (a *App) OpenConfigFolder() error {
 // ImportDataFile opens a native file picker and imports CSV/TSV/JSON/XLSX/XLSM.
 func (a *App) ImportDataFile() (*dataset.Table, error) {
 	path, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
-		Title: "Import label data",
+		Title: a.tr("Import label data", "Nhập dữ liệu nhãn"),
 		Filters: []wailsruntime.FileFilter{
-			{DisplayName: "Data files (*.csv, *.tsv, *.json, *.xlsx, *.xlsm)", Pattern: "*.csv;*.tsv;*.json;*.xlsx;*.xlsm"},
+			{DisplayName: a.tr("Data files (*.csv, *.tsv, *.json, *.xlsx, *.xlsm)", "Tệp dữ liệu (*.csv, *.tsv, *.json, *.xlsx, *.xlsm)"), Pattern: "*.csv;*.tsv;*.json;*.xlsx;*.xlsm"},
 		},
 	})
 	if err != nil {
@@ -1487,7 +1507,7 @@ func (a *App) QuerySQLite(path, query string) (*dataset.Table, error) {
 // PickSQLiteFile opens a native picker for a local SQLite database.
 func (a *App) PickSQLiteFile() (string, error) {
 	path, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
-		Title: "Open SQLite database",
+		Title: a.tr("Open SQLite database", "Mở cơ sở dữ liệu SQLite"),
 		Filters: []wailsruntime.FileFilter{
 			{DisplayName: "SQLite (*.db, *.sqlite, *.sqlite3)", Pattern: "*.db;*.sqlite;*.sqlite3"},
 		},

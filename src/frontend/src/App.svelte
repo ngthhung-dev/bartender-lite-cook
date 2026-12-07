@@ -59,6 +59,7 @@
     Scissors,
     Server,
     Settings,
+    Languages,
     SlidersHorizontal,
     Square,
     SquareRoundCorner,
@@ -84,6 +85,8 @@
   import 'quill/dist/quill.snow.css'
   import { marked } from 'marked'
   import helpMarkdown from './lib/help.md?raw'
+  import helpMarkdownVi from './lib/help.vi.md?raw'
+  import { initLang, lang, setLang, startDomTranslation, t } from './lib/i18n'
   import DesignerCanvas from './components/DesignerCanvas.svelte'
   import Inspector from './components/Inspector.svelte'
   import { api, isWails } from './lib/api'
@@ -218,7 +221,7 @@
   let metadataTags = $state('')
   let metadataCustom = $state<Array<{ key: string; value: string }>>([])
   let helpOpen = $state(false)
-  let helpHtml = $derived(marked.parse(helpMarkdown) as string)
+  let helpHtml = $derived(marked.parse($lang === 'vi' ? helpMarkdownVi : helpMarkdown) as string)
   let printerSettingsOpen = $state(false)
   let printerDraft = $state<PrinterProfile | null>(null)
   let printerSettingsError = $state('')
@@ -344,7 +347,12 @@
 
   $effect(() => {
     if (!template?.name) return
-    void api.SetWindowTitle(template.name + (dirty ? ' *' : ''))
+    void $lang
+    void api.SetWindowTitle(t(template.name) + (dirty ? ' *' : ''))
+  })
+
+  $effect(() => {
+    void api.SetUILanguage($lang)
   })
 
   function hasUnsavedChanges() {
@@ -409,6 +417,7 @@
   }
 
   onMount(async () => {
+    startDomTranslation()
     const runtime = (window as unknown as {
       runtime?: { EventsOn?: (event: string, cb: (data: unknown) => void) => void }
     }).runtime
@@ -438,6 +447,7 @@
         api.ListFonts(),
       ])
       appInfo = info
+      initLang(info.uiLanguage)
       printers = profiles
       apiInfo = integration
       if (fontList.length > 0) fonts = Array.from(new Set(fontList.filter(Boolean)))
@@ -3194,6 +3204,14 @@
       <div class="tb-spacer"></div>
 
       <div class="tb-group">
+        <button
+          class="tb-btn lang-btn"
+          title="Language / Ngôn ngữ"
+          onclick={() => setLang($lang === 'vi' ? 'en' : 'vi')}
+        >
+          <Languages size={16} />
+          <span data-no-i18n>{$lang === 'vi' ? 'VI' : 'EN'}</span>
+        </button>
         <button class="tb-btn icon-only" title="App settings" onclick={openSettings}>
           <Settings size={16} />
         </button>
@@ -4611,7 +4629,7 @@
           </div>
           <button class="modal-close" title="Close" onclick={() => (helpOpen = false)}>×</button>
         </header>
-        <div class="modal-body help-body">
+        <div class="modal-body help-body" data-no-i18n>
           <article class="help-markdown">{@html helpHtml}</article>
         </div>
         <footer class="modal-foot">
@@ -4898,9 +4916,19 @@
             <div class="settings-row"><span>Phone</span><code>{appInfo?.phone ?? '0968 799 365'}</code></div>
             <div class="settings-row"><span>Website</span><code>{appInfo?.website ?? 'https://github.com/ngthhung-dev/bartender-lite-cook'}</code></div>
             <div class="settings-row"><span>Copyright</span><span>{appInfo?.copyright ?? 'Copyright © 2026 ngthhung'}</span></div>
-            <div class="settings-row"><span>Based on</span><span>{appInfo?.basedOn ?? 'Dựa trên SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN (GPL-3.0). Không phải bản SLD chính thức.'}</span></div>
             <div class="settings-row"><span>Platform</span><strong>{appInfo?.platform ?? '—'}</strong></div>
-            <div class="settings-row"><span>Language</span><strong>English</strong></div>
+            <div class="settings-row">
+              <span>Language</span>
+              <select
+                class="select settings-lang"
+                data-no-i18n
+                value={$lang}
+                onchange={(e) => setLang(e.currentTarget.value === 'vi' ? 'vi' : 'en')}
+              >
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">English</option>
+              </select>
+            </div>
             <div class="settings-row"><span>Theme</span><strong>Light</strong></div>
           </section>
         </div>
@@ -5344,7 +5372,7 @@
 
           {#if dataset}
             <div class="data-table-wrap">
-              <table class="data-table">
+              <table class="data-table" data-no-i18n>
                 <thead>
                   <tr>
                     <th>#</th>
@@ -5570,9 +5598,7 @@
                 </p>
               {:else if printCheck}
                 <p>
-                  This label was already printed
-                  {printCheck.lastPrintedAt ? ` at ${printCheck.lastPrintedAt}` : ''}
-                  {printCheck.lastPrinter ? ` on ${printCheck.lastPrinter}` : ''}.
+                  {`This label was already printed${printCheck.lastPrintedAt ? ` at ${printCheck.lastPrintedAt}` : ''}${printCheck.lastPrinter ? ` on ${printCheck.lastPrinter}` : ''}.`}
                 </p>
               {/if}
               <p>Print anyway?</p>
@@ -5611,9 +5637,16 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) 26px;
     height: 100%;
-    min-width: 1100px;
+    min-width: 960px;
     background: var(--bg-app);
     color: var(--text-primary);
+  }
+
+  /* Narrow windows (small laptops): toolbar buttons show icons only. */
+  @media (max-width: 1240px) {
+    .primary-row .tb-btn:not(.lang-btn) > span {
+      display: none;
+    }
   }
 
   /* Toolbar */
@@ -6731,6 +6764,11 @@
   .modal.help-modal {
     width: 850px;
   }
+  .settings-lang {
+    width: auto;
+    min-width: 140px;
+  }
+
   .help-body {
     max-height: 68vh;
     overflow: auto;

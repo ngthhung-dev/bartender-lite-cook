@@ -166,3 +166,38 @@ func TestBarcodeCaptionFontSize(t *testing.T) {
 		t.Fatalf("a 20 pt caption (%d dark px) should use more ink than the automatic size (%d)", large, small)
 	}
 }
+
+func TestTextVerticalMiddleIsCentred(t *testing.T) {
+	el := fitTextElement("Middle Ag", 60, 30)
+	el.Style.FontSizePt = 24
+	el.Style.VerticalAlign = "middle"
+	const px = 10.0
+	dc := gg.NewContext(600, 300)
+	dc.SetRGB(1, 1, 1)
+	dc.Clear()
+	if err := drawText(dc, el, 0, 0, 600, 300, px); err != nil {
+		t.Fatal(err)
+	}
+	img := dc.Image()
+	top, bottom := -1, -1
+	for y := 0; y < 300; y++ {
+		for x := 0; x < 600; x++ {
+			if r, _, _, _ := img.At(x, y).RGBA(); r < 0x8000 {
+				if top < 0 {
+					top = y
+				}
+				bottom = y
+				break
+			}
+		}
+	}
+	if top < 0 {
+		t.Fatal("no text drawn")
+	}
+	// The font's ascent+descent box is centred (room above caps is kept for
+	// Vietnamese accents), so "Ag" sits a little below the exact middle;
+	// before the fix it sat about 0.45 em low (~188 px).
+	if mid := float64(top+bottom) / 2; mid < 135 || mid > 172 {
+		t.Fatalf("text spans rows %d–%d (middle %.1f); expected about 150", top, bottom, mid)
+	}
+}

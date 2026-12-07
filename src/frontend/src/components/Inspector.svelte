@@ -513,7 +513,7 @@
             <select class="select" value={selected.binding?.field ?? ''} onchange={(e) => setBinding(e.currentTarget.value)}>
               <option value="">Static value</option>
               {#each columns as column (column)}
-                <option value={column}>{column}</option>
+                <option value={column} data-no-i18n>{column}</option>
               {/each}
             </select>
           </label>

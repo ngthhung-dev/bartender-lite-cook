@@ -23,16 +23,18 @@ func main() {
 	app.SetInitialFile(findSLDPath(os.Args[1:]))
 
 	err := wails.Run(&options.App{
-		Title:     "Bartender Lite by ngthhung",
-		Width:     1440,
-		Height:    850,
-		MinWidth:  1100,
-		MinHeight: 680,
+		Title:       "Bartender Lite by ngthhung",
+		Width:       1280,
+		Height:      800,
+		MinWidth:    windowMinWidth,
+		MinHeight:   windowMinHeight,
+		StartHidden: true,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
 		BackgroundColour: &options.RGBA{R: 244, G: 245, B: 247, A: 1},
 		OnStartup:        app.startup,
+		OnDomReady:       app.domReady,
 		OnShutdown:       app.shutdown,
 		OnBeforeClose:    app.beforeClose,
 		SingleInstanceLock: &options.SingleInstanceLock{

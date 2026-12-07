@@ -121,6 +121,9 @@ Section
 
     SetOutPath $INSTDIR
 
+    ; The app starts in the language chosen here (1066 = Vietnamese).
+    WriteRegStr HKCU "Software\bartender-lite" "InstallerLanguage" "$LANGUAGE"
+
     !insertmacro wails.files
 
     CreateShortcut "$SMPROGRAMS\${SHORTCUT_NAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
