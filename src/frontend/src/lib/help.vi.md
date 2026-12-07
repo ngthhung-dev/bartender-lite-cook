@@ -54,9 +54,11 @@ Dùng bảng **Đối tượng** bên trái:
 - **Hình khối và đường** — chữ nhật, chữ nhật bo góc, elip, tam giác,
   hình thoi, ngũ giác, lục giác, ngôi sao, mũi tên và đường thẳng.
 
-Double-click vào văn bản, văn bản định dạng hoặc bảng để sửa nội dung.
-Bảng **Thuộc tính** bên phải chỉnh chính xác vị trí, kích thước, góc xoay,
-kiểu dáng và liên kết dữ liệu.
+Nhấp đúp vào một đối tượng (trên nhãn hoặc trong **Lớp**) để mở cửa sổ
+**Thuộc tính đối tượng**: chỉnh chính xác vị trí, kích thước, góc xoay, kiểu dáng,
+liên kết dữ liệu và mọi thiết lập khác. Văn bản, văn bản định dạng và bảng có nút
+sửa nội dung ở đó và trên thanh công cụ. Khổ nhãn, bố cục và số sê-ri nằm ở
+**Thuộc tính nhãn** bên trái.
 
 ## 4. Văn bản và văn bản định dạng
 

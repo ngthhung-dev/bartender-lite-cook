@@ -22,6 +22,8 @@
     onselectrect?: (ids: string[], additive: boolean) => void
     onedittext?: (id: string) => void
     onedittable?: (id: string) => void
+    /** Double-click on an object: opens its properties (replaces the editors). */
+    onopenprops?: (id: string) => void
     onchange: () => void
   }
 
@@ -42,6 +44,7 @@
     onselectrect,
     onedittext,
     onedittable,
+    onopenprops,
     onchange,
   }: Props = $props()
 
@@ -639,7 +642,8 @@
       })
       node.on('dragend', () => endDrag(node))
       node.on('dblclick dbltap', () => {
-        if (el.type === 'text' || el.type === 'richtext') onedittext?.(el.id)
+        if (onopenprops) onopenprops(el.id)
+        else if (el.type === 'text' || el.type === 'richtext') onedittext?.(el.id)
         else if (el.type === 'table') onedittable?.(el.id)
       })
       overlayGroup.add(node)

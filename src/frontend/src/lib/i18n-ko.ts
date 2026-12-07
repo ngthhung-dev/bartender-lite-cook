@@ -148,6 +148,7 @@ export const KO: Record<string, string> = {
   Context: '컨텍스트',
   Layer: '레이어',
   'Label properties': '라벨 속성',
+  'Object properties': '개체 속성',
   'Select an object to see its context here. Full properties live in the right dock.':
     '개체를 선택하면 여기에 컨텍스트가 표시됩니다. 전체 속성은 오른쪽 패널에 있습니다.',
   'Insert image (PNG, JPEG, GIF, SVG)': '이미지 삽입 (PNG, JPEG, GIF, SVG)',

@@ -161,6 +161,9 @@
   let closeConfirmOpen = $state(false)
   let exportMenuOpen = $state(false)
   let langMenuOpen = $state(false)
+  // Object whose properties popup is open (double-click on the canvas or in Layers).
+  let propsOpenId = $state<string | null>(null)
+  let propsElement = $derived(propsOpenId ? (template?.elements.find((e) => e.id === propsOpenId) ?? null) : null)
   let langMenuPos = $state({ right: 0, y: 0 })
   let langButton: HTMLButtonElement | undefined = $state()
   let exportButton = $state<HTMLButtonElement | null>(null)
@@ -1125,6 +1128,15 @@
     } finally {
       codeImportBusy = false
     }
+  }
+
+  function openElementProps(id: string) {
+    selectElement(id)
+    propsOpenId = id
+  }
+
+  function closeElementProps() {
+    propsOpenId = null
   }
 
   function toggleLangMenu() {
@@ -2959,6 +2971,8 @@
     // shortcuts (select-all, undo, arrows, delete, ...); only Escape is
     // handled by the dialog.
     if (textEditorOpen && event.key !== 'Escape') return
+    // The properties popup owns the keyboard (no canvas shortcuts while it is open).
+    if (propsOpenId && event.key !== 'Escape') return
     const target = event.target as HTMLElement | null
     const inTextField = Boolean(
       target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable),
@@ -3061,6 +3075,10 @@
     if (event.key === 'Escape') {
       if (langMenuOpen) {
         langMenuOpen = false
+        return
+      }
+      if (propsOpenId) {
+        closeElementProps()
         return
       }
       if (textEditorOpen) {
@@ -3832,6 +3850,7 @@
           onselectrect={selectRect}
           onedittext={openTextEditor}
           onedittable={openTableEditor}
+          onopenprops={openElementProps}
           onchange={markDirty}
         />
         {#if rendering}
@@ -3845,22 +3864,6 @@
     {#if template}
       {#if rightDockOpen}
         <aside class="right-dock">
-          <div class="properties-dock">
-            <Inspector
-              {template}
-              {selectedId}
-              {fonts}
-              part="element"
-              group={selectedGroup}
-              columns={dataset?.columns ?? []}
-              onselect={selectElement}
-              onchange={markDirty}
-              onungroup={ungroupSelected}
-              ontableedit={openTableEditor}
-              ontextedit={openTextEditor}
-              ondocumentinfo={openDocumentInfo}
-            />
-          </div>
           <section class="layers-dock">
             <div class="panel-head">
               <Layers size={14} />
@@ -4067,6 +4070,7 @@
                     tabindex="0"
                     draggable="true"
                     onclick={(e) => clickLayerRow(e, row.el.id)}
+                    ondblclick={() => openElementProps(row.el.id)}
                     onkeydown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') selectLayerElement(row.el.id)
                     }}
@@ -4798,6 +4802,46 @@
         <footer class="modal-foot">
           <button class="btn" onclick={discardDraft}>Discard draft</button>
           <button class="btn primary" onclick={restoreDraft}>Restore draft</button>
+        </footer>
+      </div>
+    </div>
+  {/if}
+
+  {#if propsElement && template}
+    <div class="modal-backdrop">
+      <div class="modal props-modal" role="dialog" aria-modal="true" aria-label="Object properties" tabindex="-1">
+        <header class="modal-head">
+          <div>
+            <h2>Object properties</h2>
+            <p data-no-i18n>{propsElement.name || propsElement.id}</p>
+          </div>
+          <button class="modal-close" title="Close" onclick={closeElementProps}>×</button>
+        </header>
+        <div class="props-body">
+          <Inspector
+            {template}
+            selectedId={propsElement.id}
+            {fonts}
+            part="element"
+            showHead={false}
+            columns={dataset?.columns ?? []}
+            onselect={(id) => {
+              selectElement(id)
+              if (!id) closeElementProps()
+            }}
+            onchange={markDirty}
+            ontableedit={(id) => {
+              closeElementProps()
+              openTableEditor(id)
+            }}
+            ontextedit={(id) => {
+              closeElementProps()
+              openTextEditor(id)
+            }}
+          />
+        </div>
+        <footer class="modal-foot">
+          <button class="btn primary" onclick={closeElementProps}>Close</button>
         </footer>
       </div>
     </div>
@@ -6185,21 +6229,24 @@
     background: var(--bg-panel);
     border-left: 1px solid var(--border-default);
   }
-  .properties-dock {
-    flex: 1 1 58%;
-    min-height: 220px;
-    overflow: hidden;
-    display: flex;
-  }
-  .properties-dock :global(.inspector) {
-    flex: 1;
-  }
   .layers-dock {
-    flex: 1 1 42%;
-    min-height: 170px;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+  }
+  .modal.props-modal {
+    width: 460px;
+  }
+  .props-body {
+    display: flex;
+    height: min(70vh, 640px);
+    min-height: 0;
     border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .props-body :global(.inspector) {
+    flex: 1;
   }
   .layers {
     overflow: auto;

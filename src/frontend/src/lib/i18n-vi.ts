@@ -150,6 +150,7 @@ export const VI: Record<string, string> = {
   Context: 'Ngữ cảnh',
   Layer: 'Lớp',
   'Label properties': 'Thuộc tính nhãn',
+  'Object properties': 'Thuộc tính đối tượng',
   'Select an object to see its context here. Full properties live in the right dock.':
     'Chọn một đối tượng để xem ngữ cảnh ở đây. Thuộc tính đầy đủ nằm ở bảng bên phải.',
   'Insert image (PNG, JPEG, GIF, SVG)': 'Chèn hình ảnh (PNG, JPEG, GIF, SVG)',

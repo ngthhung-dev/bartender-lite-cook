@@ -51,9 +51,11 @@ Use the **Objects** panel on the left:
 - **Shapes and lines** — rectangles, rounded rectangles, ellipses, triangles,
   diamonds, pentagons, hexagons, stars, arrows and lines.
 
-Double-click a text, rich text or table object to edit its content.
-The **Properties** panel on the right edits exact position, size, rotation,
-style and data binding.
+Double-click an object (on the label or in **Layers**) to open its
+**Object properties** popup: exact position, size, rotation, style, data
+binding and every other setting. Text, rich text and tables have an edit
+button there and on the toolbar. Label size, layout and serial numbering are
+in **Label properties** on the left.
 
 ## 4. Text and rich text
 
