@@ -70,6 +70,11 @@ func tsplElement(b *strings.Builder, el label.Element, pxPerMM float64) error {
 	if el.MaxLines > 0 && (el.Type == label.ElementText || (el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText)) {
 		return errNativeUnsupported
 	}
+	// The printer's own human-readable line has a fixed size; a chosen caption
+	// size is only honoured by the raster path.
+	if el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText && el.Style.FontSizePt > 0 {
+		return errNativeUnsupported
+	}
 	switch el.Type {
 	case label.ElementText:
 		return tsplText(b, el, x, y, pxPerMM)

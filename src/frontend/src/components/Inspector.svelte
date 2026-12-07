@@ -721,6 +721,29 @@
           </label>
           {#if selected.barcode!.showText}
             <label class="field">
+              <span>Text size (pt)</span>
+              <input
+                class="input"
+                type="number"
+                min="4"
+                step="0.5"
+                placeholder="Auto"
+                title="Size of the text under the code (empty = automatic)"
+                value={selected.style.fontSizePt ?? ''}
+                oninput={(e) => {
+                  const n = Number(e.currentTarget.value)
+                  if (n > 0) selected!.style.fontSizePt = n
+                  else delete selected!.style.fontSizePt
+                  commit()
+                }}
+                onwheel={(e) =>
+                  wheelAdjust(e, selected!.style.fontSizePt ?? 10, 4, 200, 0.5, (value) => {
+                    selected!.style.fontSizePt = value
+                    commit()
+                  })}
+              />
+            </label>
+            <label class="field">
               <span>Max lines</span>
               <input
                 class="input"

@@ -3,6 +3,8 @@ package render
 import (
 	"testing"
 
+	"github.com/fogleman/gg"
+
 	"github.com/ngthhung-dev/bartender-lite-cook/pkg/label"
 )
 
@@ -114,5 +116,53 @@ func TestWrapCharsBreaksLongURL(t *testing.T) {
 		if w, _ := dc.MeasureString(line); w > 200 {
 			t.Fatalf("line %q is %.0f px wide", line, w)
 		}
+	}
+}
+
+func TestBarcodeCaptionFontSize(t *testing.T) {
+	base := label.Element{
+		ID: "b", Type: label.ElementBarcode, W: 60, H: 30,
+		Barcode: &label.Barcode{Symbology: "code128", Data: "ABC-123", ShowText: true},
+	}
+	big := base
+	big.Style.FontSizePt = 20
+	ink := func(el label.Element) int {
+		dc := gg.NewContext(600, 300)
+		dc.SetRGB(1, 1, 1)
+		dc.Clear()
+		if err := drawBarcode(dc, el, 0, 0, 600, 300, 10); err != nil {
+			t.Fatal(err)
+		}
+		img := dc.Image()
+		isDark := func(x, y int) bool {
+			r, _, _, _ := img.At(x, y).RGBA()
+			return r < 0x8000
+		}
+		rowInk := func(y int) int {
+			n := 0
+			for x := 0; x < 600; x++ {
+				if isDark(x, y) {
+					n++
+				}
+			}
+			return n
+		}
+		// Skip the bars (first inked rows), then the white gap; count the
+		// caption's ink below them.
+		y := 0
+		for y < 300 && rowInk(y) == 0 {
+			y++
+		}
+		for y < 300 && rowInk(y) > 0 {
+			y++
+		}
+		dark := 0
+		for ; y < 300; y++ {
+			dark += rowInk(y)
+		}
+		return dark
+	}
+	if small, large := ink(base), ink(big); large <= small {
+		t.Fatalf("a 20 pt caption (%d dark px) should use more ink than the automatic size (%d)", large, small)
 	}
 }

@@ -418,6 +418,11 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 	var captionLines []string
 	if el.Barcode.ShowText {
 		captionSize = math.Min(3.6*pxPerMM, h*0.22)
+		if pt := el.Style.FontSizePt; pt > 0 {
+			// A chosen caption size (pt), kept below half the box so the
+			// bars stay visible.
+			captionSize = math.Min(pt/72*25.4*pxPerMM, h*0.45)
+		}
 		captionH = captionSize * 1.35
 		if el.MaxLines > 0 {
 			// Wrap the caption (breaking long codes/URLs between characters)
