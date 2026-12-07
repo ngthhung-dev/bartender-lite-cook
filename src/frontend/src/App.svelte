@@ -64,7 +64,6 @@
     Sun,
     Moon,
     Monitor,
-    SlidersHorizontal,
     Square,
     SquareRoundCorner,
     Star,
@@ -285,8 +284,75 @@
       // Keep the in-memory setting if localStorage is unavailable.
     }
   }
-  let leftDockOpen = $state(true)
-  let rightDockOpen = $state(true)
+  // Side docks: open/closed and width (px), remembered between sessions.
+  // Both start at the same width; drag the inner edge to resize.
+  const DOCK_DEFAULT = 224
+  const DOCK_MIN = 180
+  const DOCK_MAX = 520
+  const DOCK_KEY = 'bartender-lite.docks'
+  const clampDock = (w: number) => Math.round(Math.min(DOCK_MAX, Math.max(DOCK_MIN, w)))
+  const savedDocks = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(DOCK_KEY) ?? '{}') as Partial<{
+        left: number
+        right: number
+        leftOpen: boolean
+        rightOpen: boolean
+      }>
+    } catch {
+      return {}
+    }
+  })()
+  let leftDockOpen = $state(savedDocks.leftOpen ?? true)
+  let rightDockOpen = $state(savedDocks.rightOpen ?? true)
+  let leftDockWidth = $state(clampDock(savedDocks.left ?? DOCK_DEFAULT))
+  let rightDockWidth = $state(clampDock(savedDocks.right ?? DOCK_DEFAULT))
+  let dockResizing = $state<'left' | 'right' | null>(null)
+  $effect(() => {
+    const value = JSON.stringify({
+      left: leftDockWidth,
+      right: rightDockWidth,
+      leftOpen: leftDockOpen,
+      rightOpen: rightDockOpen,
+    })
+    try {
+      localStorage.setItem(DOCK_KEY, value)
+    } catch {
+      // Keep the in-memory layout.
+    }
+  })
+
+  function startDockResize(event: PointerEvent, side: 'left' | 'right') {
+    event.preventDefault()
+    const handle = event.currentTarget as HTMLElement
+    handle.setPointerCapture(event.pointerId)
+    const startX = event.clientX
+    const startW = side === 'left' ? leftDockWidth : rightDockWidth
+    dockResizing = side
+    const move = (e: PointerEvent) => {
+      const dx = e.clientX - startX
+      // Keep at least 360 px for the label canvas.
+      const other = side === 'left' ? (rightDockOpen ? rightDockWidth : 38) : leftDockOpen ? leftDockWidth : 38
+      const room = window.innerWidth - other - 360
+      const next = clampDock(Math.min(room, side === 'left' ? startW + dx : startW - dx))
+      if (side === 'left') leftDockWidth = next
+      else rightDockWidth = next
+    }
+    const end = () => {
+      dockResizing = null
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', end)
+      handle.removeEventListener('pointercancel', end)
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', end)
+    handle.addEventListener('pointercancel', end)
+  }
+
+  function resetDockWidth(side: 'left' | 'right') {
+    if (side === 'left') leftDockWidth = DOCK_DEFAULT
+    else rightDockWidth = DOCK_DEFAULT
+  }
   let fitNonce = $state(0)
   let zoom = $state(1)
   let history = $state<string[]>([])
@@ -3767,8 +3833,33 @@
 
   <div
     class="workspace"
-    style="grid-template-columns: {leftDockOpen ? '224px' : '38px'} minmax(0, 1fr) {rightDockOpen ? '320px' : '38px'};"
+    class:resizing={dockResizing !== null}
+    style="grid-template-columns: {leftDockOpen ? `${leftDockWidth}px` : '38px'} minmax(0, 1fr) {rightDockOpen ? `${rightDockWidth}px` : '38px'};"
   >
+    {#if leftDockOpen}
+      <div
+        class="dock-resizer"
+        class:active={dockResizing === 'left'}
+        style="left: {leftDockWidth - 3}px"
+        role="separator"
+        aria-orientation="vertical"
+        title="Drag to resize · double-click to reset"
+        onpointerdown={(e) => startDockResize(e, 'left')}
+        ondblclick={() => resetDockWidth('left')}
+      ></div>
+    {/if}
+    {#if template && rightDockOpen}
+      <div
+        class="dock-resizer"
+        class:active={dockResizing === 'right'}
+        style="right: {rightDockWidth - 3}px"
+        role="separator"
+        aria-orientation="vertical"
+        title="Drag to resize · double-click to reset"
+        onpointerdown={(e) => startDockResize(e, 'right')}
+        ondblclick={() => resetDockWidth('right')}
+      ></div>
+    {/if}
     {#if leftDockOpen}
       <aside class="left-rail">
         <div class="panel-head">
@@ -4132,11 +4223,10 @@
         </aside>
       {:else}
         <aside class="rail-collapsed right" aria-label="Collapsed properties dock">
-          <button class="rail-btn" title="Open Properties and Layers" onclick={() => (rightDockOpen = true)}>
+          <button class="rail-btn" title="Toggle right panel" onclick={() => (rightDockOpen = true)}>
             <PanelRightOpen size={16} />
           </button>
           <div class="rail-stack">
-            <button class="rail-btn" title="Properties" onclick={() => (rightDockOpen = true)}><SlidersHorizontal size={16} /></button>
             <button class="rail-btn" title="Layers" onclick={() => (rightDockOpen = true)}><Layers size={16} /></button>
           </div>
         </aside>
@@ -6055,9 +6145,28 @@
 
   /* Workspace */
   .workspace {
+    position: relative;
     display: grid;
-    grid-template-columns: 224px minmax(0, 1fr) 320px;
+    grid-template-columns: 224px minmax(0, 1fr) 224px;
     min-height: 0;
+  }
+  .workspace.resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+  /* Drag handle on the inner edge of a side dock. */
+  .dock-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 6;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .dock-resizer:hover,
+  .dock-resizer.active {
+    background: color-mix(in srgb, var(--accent-base) 45%, transparent);
   }
 
   .left-rail {
