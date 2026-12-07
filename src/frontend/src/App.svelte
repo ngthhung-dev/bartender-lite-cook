@@ -3998,8 +3998,6 @@
   </div>
 
   <footer class="statusbar">
-    <span class="status-item">Version {appInfo?.version ?? '—'}</span>
-    <span class="status-sep"></span>
     <span class="status-item">{appInfo?.product ?? 'Bartender Lite by ngthhung'}</span>
     <span class="status-sep"></span>
     <span class="status-item">{template ? `${template.size.widthMm} × ${template.size.heightMm} mm` : '—'}</span>
@@ -4028,6 +4026,8 @@
       </button>
     {/if}
     <span class="status-item">{status}</span>
+    <span class="status-sep"></span>
+    <span class="status-item">Version {appInfo?.version ?? '—'}</span>
   </footer>
 
   {#if textEditorOpen}
