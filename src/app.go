@@ -1238,12 +1238,14 @@ func (a *App) recordPrint(t *label.Template, data map[string]any, printerID stri
 	})
 }
 
-// GetPrinterProfiles returns the built-in printer targets with saved overrides.
+// GetPrinterProfiles returns the built-in printer targets with saved
+// overrides, leaving out printers deleted in Printer settings.
 func (a *App) GetPrinterProfiles() []print.Profile {
 	profiles := print.DefaultProfiles()
 	if a.store == nil {
 		return profiles
 	}
+	profiles = visibleProfiles(profiles, a.hiddenPrinters())
 	overrides, err := a.store.ListPrinterSettings()
 	if err != nil {
 		return profiles
@@ -1452,6 +1454,11 @@ func (a *App) GetDefaultPrinter() string {
 	value, err := a.store.GetSetting("default_printer")
 	if err != nil {
 		return ""
+	}
+	if value != "" && a.hiddenPrinters()[value] {
+		if visible := a.GetPrinterProfiles(); len(visible) > 0 {
+			return visible[0].ID
+		}
 	}
 	return value
 }

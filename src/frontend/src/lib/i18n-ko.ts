@@ -149,6 +149,10 @@ export const KO: Record<string, string> = {
   Layer: '레이어',
   'Label properties': '라벨 속성',
   'Object properties': '개체 속성',
+  'Delete this printer and its settings': '이 프린터와 설정 삭제',
+  'Keep at least one printer': '프린터를 하나 이상 남겨 두어야 합니다',
+  'Confirm delete': '삭제 확인',
+  'Deleted printers restored': '삭제한 프린터를 복원했습니다',
   'Object preview': '개체 미리 보기',
   'Drag to resize · double-click to reset': '드래그하여 너비 조절 · 더블클릭하면 기본값',
   'Select an object to see its context here. Full properties live in the right dock.':
@@ -682,6 +686,8 @@ export const KO: Record<string, string> = {
 }
 
 export const KO_PATTERNS: [string, string][] = [
+  ['Restore deleted printers ({0})', '삭제한 프린터 복원 ({0})'],
+  ['Deleted printer · {0}', '프린터 삭제됨 · {0}'],
   ['{0} objects', '개체 {0}개'],
   ['{0} mm', '{0} mm'],
   ['Data: {0} · {1}/{2}', '데이터: {0} · {1}/{2}'],

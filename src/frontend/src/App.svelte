@@ -244,6 +244,9 @@
   let printerSettingsError = $state('')
   let printerSettingsBusy = $state(false)
   let printerTestResult = $state('')
+  // Id of the printer whose Delete button was clicked once (asks to confirm).
+  let printerDeleteArmed = $state<string | null>(null)
+  let deletedPrinterCount = $state(0)
   let defaultPrinterId = $state('')
   let sqlitePath = $state('')
   let sqliteQuery = $state('SELECT * FROM cmdb_assets')
@@ -967,6 +970,8 @@
     printerSettingsOpen = true
     printerSettingsError = ''
     printerTestResult = ''
+    printerDeleteArmed = null
+    void refreshDeletedPrinterCount()
     const current = printers.find((p) => p.id === selectedPrinterId) ?? printers[0] ?? null
     printerDraft = current ? { ...current } : null
   }
@@ -975,6 +980,66 @@
     const found = printers.find((p) => p.id === id)
     printerDraft = found ? { ...found } : null
     printerTestResult = ''
+    printerDeleteArmed = null
+  }
+
+  async function refreshDeletedPrinterCount() {
+    try {
+      deletedPrinterCount = await api.DeletedPrinterCount()
+    } catch {
+      deletedPrinterCount = 0
+    }
+  }
+
+  // After the printer list changes: keep the default / selected / edited
+  // printer pointing at one that still exists.
+  async function applyPrinterList(list: PrinterProfile[], focusId?: string) {
+    printers = list
+    try {
+      defaultPrinterId = await api.GetDefaultPrinter()
+    } catch {
+      // Keep the previous default id.
+    }
+    if (!list.some((p) => p.id === defaultPrinterId)) defaultPrinterId = list[0]?.id ?? ''
+    if (!list.some((p) => p.id === selectedPrinterId)) selectedPrinterId = defaultPrinterId
+    const next = list.find((p) => p.id === focusId) ?? list.find((p) => p.id === defaultPrinterId) ?? list[0] ?? null
+    printerDraft = next ? { ...next } : null
+    printerTestResult = ''
+    printerDeleteArmed = null
+    await refreshDeletedPrinterCount()
+  }
+
+  async function deletePrinterDraft() {
+    if (!printerDraft) return
+    if (printerDeleteArmed !== printerDraft.id) {
+      printerDeleteArmed = printerDraft.id
+      return
+    }
+    const name = printerDraft.name
+    printerSettingsBusy = true
+    printerSettingsError = ''
+    try {
+      await applyPrinterList(await api.DeletePrinterProfile(printerDraft.id))
+      status = `Deleted printer · ${name}`
+    } catch (err) {
+      printerSettingsError = String(err)
+      printerDeleteArmed = null
+    } finally {
+      printerSettingsBusy = false
+    }
+  }
+
+  async function restoreDeletedPrinters() {
+    printerSettingsBusy = true
+    printerSettingsError = ''
+    try {
+      await applyPrinterList(await api.RestorePrinterProfiles(), printerDraft?.id)
+      status = 'Deleted printers restored'
+    } catch (err) {
+      printerSettingsError = String(err)
+    } finally {
+      printerSettingsBusy = false
+    }
   }
 
   async function savePrinterDraft() {
@@ -5298,6 +5363,11 @@
                   >
                 </button>
               {/each}
+              {#if deletedPrinterCount > 0}
+                <button class="btn printer-restore" onclick={restoreDeletedPrinters} disabled={printerSettingsBusy}>
+                  Restore deleted printers ({deletedPrinterCount})
+                </button>
+              {/if}
             </div>
 
             {#if printerDraft}
@@ -5498,6 +5568,15 @@
                     disabled={printerSettingsBusy || printerDraft.id === defaultPrinterId}
                   >
                     Set default
+                  </button>
+                  <button
+                    class="btn danger"
+                    class:armed={printerDeleteArmed === printerDraft.id}
+                    title={printers.length <= 1 ? 'Keep at least one printer' : 'Delete this printer and its settings'}
+                    onclick={deletePrinterDraft}
+                    disabled={printerSettingsBusy || printers.length <= 1}
+                  >
+                    {printerDeleteArmed === printerDraft.id ? 'Confirm delete' : 'Delete'}
                   </button>
                 </div>
 
@@ -7392,6 +7471,19 @@
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
+  }
+  .printer-actions .btn.danger {
+    margin-left: auto;
+    color: var(--danger-base);
+  }
+  .printer-actions .btn.danger.armed {
+    color: #fff;
+    background: var(--danger-base);
+    border-color: var(--danger-base);
+  }
+  .printer-restore {
+    margin-top: 4px;
+    font-size: 11.5px;
   }
 
   /* Data dialog */

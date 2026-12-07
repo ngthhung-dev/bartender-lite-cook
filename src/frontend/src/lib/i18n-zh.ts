@@ -149,6 +149,10 @@ export const ZH: Record<string, string> = {
   Layer: '图层',
   'Label properties': '标签属性',
   'Object properties': '对象属性',
+  'Delete this printer and its settings': '删除此打印机及其设置',
+  'Keep at least one printer': '至少保留一台打印机',
+  'Confirm delete': '确认删除',
+  'Deleted printers restored': '已恢复删除的打印机',
   'Object preview': '对象预览',
   'Drag to resize · double-click to reset': '拖动调整宽度 · 双击恢复默认',
   'Select an object to see its context here. Full properties live in the right dock.':
@@ -682,6 +686,8 @@ export const ZH: Record<string, string> = {
 }
 
 export const ZH_PATTERNS: [string, string][] = [
+  ['Restore deleted printers ({0})', '恢复已删除的打印机 ({0})'],
+  ['Deleted printer · {0}', '已删除打印机 · {0}'],
   ['{0} objects', '{0} 个对象'],
   ['{0} mm', '{0} mm'],
   ['Data: {0} · {1}/{2}', '数据：{0} · {1}/{2}'],

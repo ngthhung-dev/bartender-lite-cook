@@ -151,6 +151,10 @@ export const VI: Record<string, string> = {
   Layer: 'Lớp',
   'Label properties': 'Thuộc tính nhãn',
   'Object properties': 'Thuộc tính đối tượng',
+  'Delete this printer and its settings': 'Xoá máy in này cùng cài đặt của nó',
+  'Keep at least one printer': 'Phải giữ lại ít nhất một máy in',
+  'Confirm delete': 'Xác nhận xoá',
+  'Deleted printers restored': 'Đã khôi phục các máy in đã xoá',
   'Object preview': 'Xem trước đối tượng',
   'Drag to resize · double-click to reset': 'Kéo để đổi độ rộng · nhấp đúp để về mặc định',
   'Select an object to see its context here. Full properties live in the right dock.':
@@ -694,6 +698,8 @@ export const VI: Record<string, string> = {
 }
 
 export const VI_PATTERNS: [string, string][] = [
+  ['Restore deleted printers ({0})', 'Khôi phục máy in đã xoá ({0})'],
+  ['Deleted printer · {0}', 'Đã xoá máy in · {0}'],
   // Status bar and toolbar
   ['{0} objects', '{0} đối tượng'],
   ['{0} mm', '{0} mm'],

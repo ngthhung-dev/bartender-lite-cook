@@ -46,6 +46,9 @@ export interface AppApi {
   GetPrinterProfiles(): Promise<PrinterProfile[]>
   SavePrinterProfile(profile: PrinterProfile): Promise<PrinterProfile>
   ResetPrinterProfile(id: string): Promise<PrinterProfile>
+  DeletePrinterProfile(id: string): Promise<PrinterProfile[]>
+  RestorePrinterProfiles(): Promise<PrinterProfile[]>
+  DeletedPrinterCount(): Promise<number>
   TestPrinterConnection(address: string): Promise<void>
   GetDefaultPrinter(): Promise<string>
   SetDefaultPrinter(id: string): Promise<void>
@@ -84,6 +87,9 @@ export interface AppApi {
 }
 
 const sampleTemplate = sampleTemplateJson as unknown as Template
+
+// Printers deleted in the browser preview (memory only).
+const mockHiddenPrinters = new Set<string>()
 
 function browserPrinters(): PrinterProfile[] {
   return [
@@ -257,6 +263,22 @@ const mockApi: AppApi = {
   },
   async ResetPrinterProfile(id: string) {
     return clone(browserPrinters().find((p) => p.id === id) ?? browserPrinters()[0])
+  },
+  async DeletePrinterProfile(id: string) {
+    mockHiddenPrinters.add(id)
+    const left = browserPrinters().filter((p) => !mockHiddenPrinters.has(p.id))
+    if (left.length === 0) {
+      mockHiddenPrinters.delete(id)
+      throw new Error('keep at least one printer')
+    }
+    return clone(left)
+  },
+  async RestorePrinterProfiles() {
+    mockHiddenPrinters.clear()
+    return clone(browserPrinters())
+  },
+  async DeletedPrinterCount() {
+    return mockHiddenPrinters.size
   },
   async TestPrinterConnection() {
     await new Promise((resolve) => setTimeout(resolve, 200))
