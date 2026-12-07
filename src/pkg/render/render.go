@@ -456,11 +456,39 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 			c = color.Black
 		}
 		dc.SetColor(c)
-		for i, line := range captionLines {
-			dc.DrawStringWrapped(line, x, y+availH+float64(i)*sizePx*1.35, 0, 0, w, 1.0, captionAlign(el))
+		// Each line sits on its own baseline inside its reserved slot, from
+		// the font's real ascent/descent, and the caption is clipped to the
+		// element box so no glyph (descenders, italic overhang) can spill out.
+		lineH, asc, desc := captionMetrics(face, sizePx)
+		ax, lx := 0.5, x+w/2
+		switch captionAlign(el) {
+		case gg.AlignLeft:
+			ax, lx = 0, x
+		case gg.AlignRight:
+			ax, lx = 1, x+w
 		}
+		dc.Push()
+		dc.DrawRectangle(x, y, w, h)
+		dc.Clip()
+		for i, line := range captionLines {
+			baseline := y + availH + float64(i)*lineH + (lineH-(asc+desc))/2 + asc
+			dc.DrawStringAnchored(line, lx, baseline, ax, 0)
+		}
+		dc.ResetClip()
+		dc.Pop()
 	}
 	return nil
+}
+
+// captionMetrics returns the line height of the text under a barcode and the
+// font's ascent and descent (px). A line is at least 1.35× the font size and
+// never shorter than the glyphs themselves, so fonts with tall accents or CJK
+// fallbacks still fit their slot.
+func captionMetrics(face font.Face, sizePx float64) (lineH, asc, desc float64) {
+	m := face.Metrics()
+	asc = float64(m.Ascent) / 64
+	desc = float64(m.Descent) / 64
+	return math.Max(sizePx*1.35, asc+desc), asc, desc
 }
 
 // captionLayout lays out the text under a barcode: its wrapped lines, font
@@ -487,7 +515,7 @@ func captionLayout(dc *gg.Context, el label.Element, w, h, pxPerMM float64) ([]s
 		return nil, 0, 0, err
 	}
 	dc.SetFontFace(face)
-	lineH := size * 1.35
+	lineH, _, _ := captionMetrics(face, size)
 	limit := max(1, int(math.Floor(h*0.6/lineH)))
 	if el.MaxLines > 0 && el.MaxLines < limit {
 		limit = el.MaxLines

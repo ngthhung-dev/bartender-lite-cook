@@ -234,25 +234,48 @@ func TestBarcodeCaptionAlignment(t *testing.T) {
 }
 
 func TestBarcodeCaptionStaysInsideBox(t *testing.T) {
-	// A caption that wraps (narrow QR box, no Max lines) must reserve room
-	// for every line instead of spilling below the element.
-	for _, maxLines := range []int{0, 2} {
+	// The text under a QR code must never leave the element box: not when it
+	// wraps, not with a large or italic font, not with descenders (g, j, y),
+	// and not at the low resolution of the on-screen preview.
+	type box struct{ ox, oy, bw, bh int }
+	cases := []struct {
+		maxLines int
+		pt       float64
+		italic   bool
+		pxPerMM  float64
+		b        box
+	}{
+		{0, 0, false, 10, box{50, 50, 120, 120}},
+		{2, 0, false, 10, box{50, 50, 120, 120}},
+		{0, 8, true, 10, box{50, 50, 120, 120}},
+		{3, 20, false, 10, box{50, 50, 120, 120}},
+		{0, 0, false, 4, box{40, 40, 60, 60}},
+		{2, 10, true, 4, box{40, 40, 60, 60}},
+		{0, 0, false, 8, box{40, 40, 200, 60}},
+	}
+	for _, tc := range cases {
 		el := label.Element{
-			ID: "q", Type: label.ElementBarcode, W: 12, H: 12, MaxLines: maxLines,
-			Barcode: &label.Barcode{Symbology: "qr", Data: "Text 0123456789 hjghjhgg more words here", ShowText: true},
+			ID: "q", Type: label.ElementBarcode, W: 12, H: 12, MaxLines: tc.maxLines,
+			Barcode: &label.Barcode{Symbology: "qr", Data: "Text 0123456789 gjpqy Ágỹ hjghjhgg more words here", ShowText: true},
 		}
-		const ox, oy, bw, bh = 50, 50, 120, 120
-		dc := gg.NewContext(300, 400)
+		el.Style.FontSizePt = tc.pt
+		el.Style.Italic = tc.italic
+		b := tc.b
+		dc := gg.NewContext(400, 400)
 		dc.SetRGB(1, 1, 1)
 		dc.Clear()
-		if err := drawBarcode(dc, el, ox, oy, bw, bh, 10); err != nil {
+		if err := drawBarcode(dc, el, float64(b.ox), float64(b.oy), float64(b.bw), float64(b.bh), tc.pxPerMM); err != nil {
 			t.Fatal(err)
 		}
 		img := dc.Image()
-		for y := oy + bh + 1; y < 400; y++ {
-			for x := 0; x < 300; x++ {
-				if r, _, _, _ := img.At(x, y).RGBA(); r < 0x8000 {
-					t.Fatalf("maxLines=%d: ink at (%d,%d), below the box bottom %d", maxLines, x, y, oy+bh)
+		for y := 0; y < 400; y++ {
+			for x := 0; x < 400; x++ {
+				inside := x >= b.ox && x < b.ox+b.bw && y >= b.oy && y < b.oy+b.bh
+				if inside {
+					continue
+				}
+				if r, _, _, _ := img.At(x, y).RGBA(); r < 0xF000 {
+					t.Fatalf("%+v: ink at (%d,%d), outside the box %+v", tc, x, y, b)
 				}
 			}
 		}
