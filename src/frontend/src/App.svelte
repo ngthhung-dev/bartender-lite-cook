@@ -15,6 +15,8 @@
     ArrowUp,
     Barcode,
     ChevronDown,
+    CircleHelp,
+    PrinterCheck,
     Circle,
     ClipboardPaste,
     Copy,
@@ -3256,6 +3258,7 @@
 <div class="app">
   <div class="toolbar" role="toolbar" aria-label="Main toolbar">
     <div class="toolbar-row primary-row">
+      <!-- File -->
       <div class="tb-group">
         <button class="tb-btn" title="New blank label" onclick={requestNew}>
           <FilePlus2 size={16} />
@@ -3273,6 +3276,42 @@
           <SaveAll size={16} />
           <span>Save As</span>
         </button>
+      </div>
+
+      <div class="tb-sep"></div>
+
+      <!-- Edit: history, then clipboard and object actions -->
+      <div class="tb-group">
+        <button class="tb-btn icon-only" title="Undo (Ctrl+Z)" onclick={undo} disabled={historyIndex <= 0}>
+          <Undo2 size={16} />
+        </button>
+        <button class="tb-btn icon-only" title="Redo (Ctrl+Shift+Z)" onclick={redo} disabled={historyIndex >= history.length - 1}>
+          <Redo2 size={16} />
+        </button>
+      </div>
+      <div class="tb-sep thin"></div>
+      <div class="tb-group">
+        <button class="tb-btn icon-only" title="Cut (Ctrl+X)" onclick={cutSelected} disabled={!selectedElement && multiIds.length === 0 && !selectedGroupId}>
+          <Scissors size={16} />
+        </button>
+        <button class="tb-btn icon-only" title="Copy (Ctrl+C)" onclick={copySelected} disabled={!selectedElement && multiIds.length === 0 && !selectedGroupId}>
+          <Copy size={16} />
+        </button>
+        <button class="tb-btn icon-only" title="Paste (Ctrl+V)" onclick={pasteClipboard} disabled={!elementClipboard}>
+          <ClipboardPaste size={16} />
+        </button>
+        <button class="tb-btn icon-only" title="Duplicate selected (Ctrl+D)" onclick={duplicateSelected} disabled={!selectedElement && multiIds.length === 0 && !selectedGroupId}>
+          <CopyPlus size={16} />
+        </button>
+        <button class="tb-btn icon-only" title="Delete selected" onclick={deleteSelected} disabled={!selectedElement}>
+          <Trash2 size={16} />
+        </button>
+      </div>
+
+      <div class="tb-sep"></div>
+
+      <!-- Exchange with other formats -->
+      <div class="tb-group">
         <button class="tb-btn" title="Import ZPL / EPL / TSPL printer code" onclick={openCodeImport}>
           <FileCode2 size={16} />
           <span>Import code</span>
@@ -3290,48 +3329,11 @@
             <ChevronDown size={13} />
           </button>
         </div>
-        <button class="tb-btn" title="Preview media page" onclick={openPagePreview} disabled={!template}>
-          <Eye size={16} />
-          <span>Preview</span>
-        </button>
-        <button
-          class="tb-btn primary"
-          title="Print label (Ctrl+P)"
-          onclick={startPrintDialog}
-        >
-          <Printer size={16} />
-          <span>Print</span>
-        </button>
       </div>
 
       <div class="tb-sep"></div>
 
-      <div class="tb-group">
-        <button class="tb-btn icon-only" title="Undo (Ctrl+Z)" onclick={undo} disabled={historyIndex <= 0}>
-          <Undo2 size={16} />
-        </button>
-        <button class="tb-btn icon-only" title="Redo (Ctrl+Shift+Z)" onclick={redo} disabled={historyIndex >= history.length - 1}>
-          <Redo2 size={16} />
-        </button>
-        <button class="tb-btn icon-only" title="Copy (Ctrl+C)" onclick={copySelected} disabled={!selectedElement && multiIds.length === 0 && !selectedGroupId}>
-          <Copy size={16} />
-        </button>
-        <button class="tb-btn icon-only" title="Cut (Ctrl+X)" onclick={cutSelected} disabled={!selectedElement && multiIds.length === 0 && !selectedGroupId}>
-          <Scissors size={16} />
-        </button>
-        <button class="tb-btn icon-only" title="Paste (Ctrl+V)" onclick={pasteClipboard} disabled={!elementClipboard}>
-          <ClipboardPaste size={16} />
-        </button>
-        <button class="tb-btn icon-only" title="Duplicate selected (Ctrl+D)" onclick={duplicateSelected} disabled={!selectedElement && multiIds.length === 0 && !selectedGroupId}>
-          <CopyPlus size={16} />
-        </button>
-        <button class="tb-btn icon-only" title="Delete selected" onclick={deleteSelected} disabled={!selectedElement}>
-          <Trash2 size={16} />
-        </button>
-      </div>
-
-      <div class="tb-sep"></div>
-
+      <!-- Data and automatic printing -->
       <div class="tb-group">
         <button class="tb-btn" title="Data sources" onclick={openData}>
           <Database size={16} />
@@ -3345,6 +3347,28 @@
 
       <div class="tb-sep"></div>
 
+      <!-- Output: check, print, printer setup -->
+      <div class="tb-group">
+        <button class="tb-btn" title="Preview media page" onclick={openPagePreview} disabled={!template}>
+          <Eye size={16} />
+          <span>Preview</span>
+        </button>
+        <button
+          class="tb-btn primary"
+          title="Print label (Ctrl+P)"
+          onclick={startPrintDialog}
+        >
+          <Printer size={16} />
+          <span>Print</span>
+        </button>
+        <button class="tb-btn icon-only" title="Printer settings" onclick={openPrinterSettings}>
+          <PrinterCheck size={16} />
+        </button>
+      </div>
+
+      <div class="tb-spacer"></div>
+
+      <!-- View -->
       <div class="tb-group">
         <button
           class:active={leftDockOpen}
@@ -3364,22 +3388,6 @@
         >
           <PanelRight size={16} />
         </button>
-      </div>
-
-      <div class="tb-spacer"></div>
-
-      <div class="tb-group">
-        <button
-          class="tb-btn lang-btn"
-          bind:this={langButton}
-          title="Language / Ngôn ngữ"
-          aria-expanded={langMenuOpen}
-          onclick={toggleLangMenu}
-        >
-          <Languages size={16} />
-          <span data-no-i18n>{LANGS.find((l) => l.id === $lang)?.short ?? 'EN'}</span>
-          <ChevronDown size={13} />
-        </button>
         <button
           class="tb-btn icon-only"
           title={`Theme: ${themeLabels[$themeMode]}`}
@@ -3393,11 +3401,28 @@
             <Sun size={16} />
           {/if}
         </button>
+        <button
+          class="tb-btn lang-btn"
+          bind:this={langButton}
+          title="Language / Ngôn ngữ"
+          aria-expanded={langMenuOpen}
+          onclick={toggleLangMenu}
+        >
+          <Languages size={16} />
+          <span data-no-i18n>{LANGS.find((l) => l.id === $lang)?.short ?? 'EN'}</span>
+          <ChevronDown size={13} />
+        </button>
+      </div>
+
+      <div class="tb-sep"></div>
+
+      <!-- App -->
+      <div class="tb-group">
         <button class="tb-btn icon-only" title="App settings" onclick={openSettings}>
           <Settings size={16} />
         </button>
-        <button class="tb-btn icon-only" title="Printer settings" onclick={openPrinterSettings}>
-          <Printer size={16} />
+        <button class="tb-btn icon-only" title="Help (F1)" onclick={() => (helpOpen = true)}>
+          <CircleHelp size={16} />
         </button>
       </div>
     </div>
@@ -6154,6 +6179,10 @@
   }
   .tb-spacer {
     flex: 1;
+  }
+  .tb-sep.thin {
+    margin: 0 -2px;
+    opacity: 0.6;
   }
   .tb-btn {
     display: inline-flex;
