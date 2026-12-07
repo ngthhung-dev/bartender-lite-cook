@@ -8,10 +8,6 @@ Label Lite dùng để thiết kế tem nhãn (mã vạch, QR, chữ tiếng Vi�
 và in ra máy in tem như Zebra (ZD220, GK420t…), TSC (TE300…) qua mạng, USB
 hoặc hàng đợi in Windows.
 
-> Label Lite là bản sửa đổi dựa trên **SLD – Simple Label Designer**
-> (Copyright © 2026 CORESYSTEM VN, GPL-3.0-or-later). Đây **không phải** bản
-> SLD chính thức và không được CORESYSTEM VN bảo trợ. Xem [NOTICE](NOTICE).
-
 ## Tải về
 
 Tải bản cài đặt mới nhất ở
@@ -50,15 +46,7 @@ Build tại máy: Go 1.26+, Node.js 22+, Wails v2.17.x — xem
 - [Build & test](docs/build.md)
 - [Giấy phép](LICENSE) · [NOTICE](NOTICE) · [Thư viện bên thứ ba](THIRD_PARTY_NOTICES.md) · [Thương hiệu SLD](TRADEMARKS.md)
 
-## Liên hệ
-
-- Tác giả: ngthhung
-- Email: ngthhung.dev@gmail.com
-- Điện thoại: 0968 799 365
-
 ## Giấy phép
 
 Mã nguồn theo **GPL-3.0-or-later** (giữ nguyên giấy phép của SLD gốc). Font
 theo SIL OFL 1.1.
-
-Copyright © 2026 ngthhung. Phần gốc Copyright © 2026 CORESYSTEM VN.
