@@ -1763,7 +1763,7 @@
       h: 30,
       rotation: 0,
       z: nextZ(),
-      barcode: { symbology: 'qr', data: 'test 0123456789', errorCorrection: 'M' },
+      barcode: { symbology: 'qr', data: 'Text 0123456789', errorCorrection: 'M' },
       style: { color: '#000000' },
     }
     template.elements.push(el)

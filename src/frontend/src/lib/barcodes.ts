@@ -21,7 +21,7 @@ export const BARCODE_DEFS: BarcodeDef[] = [
   { id: 'itf', group: '1D', common: false, label: 'ITF (Interleaved 2 of 5)', sample: '123456', rule: 'Digits only, even number of digits.' },
   { id: 'itf14', group: '1D', common: false, label: 'ITF-14 (EAN-14)', sample: '1234567890123', rule: '13 digits (check digit added automatically) or 14 digits with a valid check digit.' },
   { id: 'codabar', group: '1D', common: false, label: 'Codabar', sample: 'A123456A', rule: 'Digits and - $ : / . +, with optional A-D start/stop characters.' },
-  { id: 'qr', group: '2D', common: true, label: 'QR Code', sample: 'test 0123456789', rule: 'Text or URL, up to about 2,900 bytes.' },
+  { id: 'qr', group: '2D', common: true, label: 'QR Code', sample: 'Text 0123456789', rule: 'Text or URL, up to about 2,900 bytes.' },
   { id: 'datamatrix', group: '2D', common: true, label: 'Data Matrix', sample: 'BL-000123', rule: 'Text, up to about 1,500 bytes.' },
   { id: 'pdf417', group: '2D', common: false, label: 'PDF417', sample: 'BL-000123', rule: 'Text, up to about 1,800 bytes.' },
   { id: 'aztec', group: '2D', common: false, label: 'Aztec', sample: 'BL-000123', rule: 'Text, up to about 1,900 bytes.' },

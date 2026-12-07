@@ -423,24 +423,22 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 			// bars stay visible.
 			captionSize = math.Min(pt/72*25.4*pxPerMM, h*0.45)
 		}
-		captionH = captionSize * 1.35
-		if el.MaxLines > 0 {
-			// Wrap the caption (breaking long codes/URLs between characters)
-			// to at most MaxLines lines, never more than fit in 60% of the box;
-			// cut text ends with "…".
-			face, err := captionFace(el, captionSize)
-			if err != nil {
-				return err
-			}
-			dc.SetFontFace(face)
-			lineH := captionSize * 1.35
-			limit := el.MaxLines
-			if fit := int(math.Floor(h * 0.6 / lineH)); fit < limit {
-				limit = max(1, fit)
-			}
-			captionLines = limitLines(dc, wrapChars(dc, el.Barcode.Data, w), limit, w)
-			captionH = lineH * float64(len(captionLines))
+		// Wrap the caption (breaking long codes/URLs between characters) and
+		// reserve room for every line, so it never spills out of the box.
+		// MaxLines caps the lines; at most 60% of the box goes to text, and
+		// cut text ends with "…".
+		face, err := captionFace(el, captionSize)
+		if err != nil {
+			return err
 		}
+		dc.SetFontFace(face)
+		lineH := captionSize * 1.35
+		limit := max(1, int(math.Floor(h*0.6/lineH)))
+		if el.MaxLines > 0 && el.MaxLines < limit {
+			limit = el.MaxLines
+		}
+		captionLines = limitLines(dc, wrapChars(dc, el.Barcode.Data, w), limit, w)
+		captionH = lineH * float64(len(captionLines))
 	}
 	availH := h - captionH
 	if availH <= 0 {
@@ -481,12 +479,8 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 			c = color.Black
 		}
 		dc.SetColor(c)
-		if captionLines != nil {
-			for i, line := range captionLines {
-				dc.DrawStringWrapped(line, x, y+availH+float64(i)*sizePx*1.35, 0, 0, w, 1.0, captionAlign(el))
-			}
-		} else {
-			dc.DrawStringWrapped(el.Barcode.Data, x, y+availH, 0, 0, w, 1.0, captionAlign(el))
+		for i, line := range captionLines {
+			dc.DrawStringWrapped(line, x, y+availH+float64(i)*sizePx*1.35, 0, 0, w, 1.0, captionAlign(el))
 		}
 	}
 	return nil

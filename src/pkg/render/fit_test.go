@@ -232,3 +232,29 @@ func TestBarcodeCaptionAlignment(t *testing.T) {
 		t.Fatalf("caption left edges: left %d, centre %d, right %d", l, c, r)
 	}
 }
+
+func TestBarcodeCaptionStaysInsideBox(t *testing.T) {
+	// A caption that wraps (narrow QR box, no Max lines) must reserve room
+	// for every line instead of spilling below the element.
+	for _, maxLines := range []int{0, 2} {
+		el := label.Element{
+			ID: "q", Type: label.ElementBarcode, W: 12, H: 12, MaxLines: maxLines,
+			Barcode: &label.Barcode{Symbology: "qr", Data: "Text 0123456789 hjghjhgg more words here", ShowText: true},
+		}
+		const ox, oy, bw, bh = 50, 50, 120, 120
+		dc := gg.NewContext(300, 400)
+		dc.SetRGB(1, 1, 1)
+		dc.Clear()
+		if err := drawBarcode(dc, el, ox, oy, bw, bh, 10); err != nil {
+			t.Fatal(err)
+		}
+		img := dc.Image()
+		for y := oy + bh + 1; y < 400; y++ {
+			for x := 0; x < 300; x++ {
+				if r, _, _, _ := img.At(x, y).RGBA(); r < 0x8000 {
+					t.Fatalf("maxLines=%d: ink at (%d,%d), below the box bottom %d", maxLines, x, y, oy+bh)
+				}
+			}
+		}
+	}
+}
