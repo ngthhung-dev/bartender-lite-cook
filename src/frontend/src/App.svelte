@@ -1953,6 +1953,197 @@
     status = direction < 0 ? 'Group moved up' : 'Group moved down'
   }
 
+  // ---- Layers panel: Shift+click range selection -------------------------
+  // Last element row clicked without Shift; the start of a Shift+click range.
+  let layerAnchorId = $state<string | null>(null)
+
+  // Element ids in the order the Layers panel shows them (top to bottom),
+  // skipping members of collapsed groups.
+  let visibleLayerIds: string[] = $derived.by(() => {
+    const ids: string[] = []
+    for (const row of layerRows) {
+      if (row.kind === 'group') {
+        if (!row.group.collapsed) for (const m of row.members) ids.push(m.id)
+      } else {
+        ids.push(row.el.id)
+      }
+    }
+    return ids
+  })
+
+  function clickLayerRow(e: MouseEvent, id: string) {
+    const additive = e.ctrlKey || e.metaKey
+    if (e.shiftKey && layerAnchorId && selectLayerRange(id, additive)) return
+    layerAnchorId = id
+    togglePick(id, additive)
+  }
+
+  /** Selects every visible layer between the anchor and `id` (inclusive). */
+  function selectLayerRange(id: string, additive: boolean): boolean {
+    const list = visibleLayerIds
+    const a = list.indexOf(layerAnchorId ?? '')
+    const b = list.indexOf(id)
+    if (a < 0 || b < 0) return false
+    const range = list.slice(Math.min(a, b), Math.max(a, b) + 1)
+    if (range.length === 1 && !additive) {
+      togglePick(id, false)
+      return true
+    }
+    multiIds = additive ? Array.from(new Set([...multiIds, ...range])) : range
+    selectedId = null
+    selectedGroupId = null
+    status = `${multiIds.length} layers selected`
+    return true
+  }
+
+  // ---- Layers panel: drag and drop to reorder -----------------------------
+  type LayerDrag = { kind: 'group'; id: string } | { kind: 'elements'; ids: string[] }
+  type LayerDropTarget = { kind: 'group'; id: string } | { kind: 'element'; id: string }
+
+  let layerDrag = $state<LayerDrag | null>(null)
+  let layerDropKey = $state<string | null>(null)
+  let layerDropAfter = $state(false)
+
+  function layerKey(t: LayerDropTarget) {
+    return `${t.kind === 'group' ? 'g' : 'e'}:${t.id}`
+  }
+
+  function startLayerDrag(e: DragEvent, drag: LayerDrag) {
+    if (drag.kind === 'elements') {
+      const id = drag.ids[0]
+      // Dragging one of several picked layers moves all of them together.
+      if (multiIds.length > 1 && multiIds.includes(id)) drag = { kind: 'elements', ids: [...multiIds] }
+    }
+    layerDrag = drag
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', drag.kind === 'group' ? drag.id : drag.ids.join(','))
+    }
+  }
+
+  function overLayerRow(e: DragEvent, target: LayerDropTarget) {
+    if (!layerDrag) return
+    e.preventDefault()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    layerDropKey = layerKey(target)
+    layerDropAfter = e.clientY > rect.top + rect.height / 2
+  }
+
+  function leaveLayerRow(e: DragEvent, target: LayerDropTarget) {
+    const next = e.relatedTarget as Node | null
+    if (next && (e.currentTarget as HTMLElement).contains(next)) return
+    if (layerDropKey === layerKey(target)) layerDropKey = null
+  }
+
+  function endLayerDrag() {
+    layerDrag = null
+    layerDropKey = null
+  }
+
+  function dropOnLayerRow(e: DragEvent, target: LayerDropTarget) {
+    e.preventDefault()
+    const drag = layerDrag
+    const after = layerDropAfter
+    endLayerDrag()
+    if (drag) reorderLayers(drag, target, after)
+  }
+
+  /**
+   * Moves the dragged group or elements before/after the target row, then
+   * renumbers z so the drawing order matches the Layers list (top = front).
+   * Dropping an element on a group member puts it into that group; dropping
+   * it on an ungrouped row or a group header takes it out of its group.
+   */
+  function reorderLayers(drag: LayerDrag, target: LayerDropTarget, after: boolean) {
+    if (!template) return
+    if (drag.kind === 'group' && target.kind === 'group' && drag.id === target.id) return
+    if (drag.kind === 'elements' && target.kind === 'element' && drag.ids.includes(target.id)) return
+
+    type Unit =
+      | { kind: 'group'; group: LayerGroup; members: LabelElement[] }
+      | { kind: 'element'; el: LabelElement }
+    const units: Unit[] = layerRows.map((row) =>
+      row.kind === 'group'
+        ? { kind: 'group', group: row.group, members: [...row.members] }
+        : { kind: 'element', el: row.el },
+    )
+
+    // Take the dragged items out, keeping their on-screen order.
+    let movedUnit: Unit | null = null
+    const movedEls: LabelElement[] = []
+    if (drag.kind === 'group') {
+      const i = units.findIndex((u) => u.kind === 'group' && u.group.id === drag.id)
+      if (i < 0) return
+      movedUnit = units.splice(i, 1)[0]
+    } else {
+      const ids = new Set(drag.ids)
+      for (const id of visibleLayerIds.concat(drag.ids)) {
+        const el = template.elements.find((x) => x.id === id)
+        if (el && ids.has(id) && !movedEls.includes(el)) movedEls.push(el)
+      }
+      for (let i = units.length - 1; i >= 0; i--) {
+        const u = units[i]
+        if (u.kind === 'element' && ids.has(u.el.id)) units.splice(i, 1)
+        else if (u.kind === 'group') u.members = u.members.filter((m) => !ids.has(m.id))
+      }
+      if (movedEls.length === 0) return
+    }
+
+    // Where the target lives now.
+    const memberOf = (id: string) =>
+      units.find((u) => u.kind === 'group' && u.members.some((m) => m.id === id)) as
+        | Extract<Unit, { kind: 'group' }>
+        | undefined
+    const targetGroup = target.kind === 'element' ? memberOf(target.id) : undefined
+
+    if (targetGroup && drag.kind === 'elements') {
+      // Into a group, next to one of its members.
+      const idx = targetGroup.members.findIndex((m) => m.id === target.id)
+      for (const el of movedEls) el.groupId = targetGroup.group.id
+      targetGroup.members.splice(after ? idx + 1 : idx, 0, ...movedEls)
+    } else {
+      // Top level, next to an ungrouped element or a whole group.
+      let idx = units.findIndex((u) =>
+        target.kind === 'group'
+          ? u.kind === 'group' && u.group.id === target.id
+          : u.kind === 'element'
+            ? u.el.id === target.id
+            : targetGroup !== undefined && u === targetGroup,
+      )
+      if (idx < 0) return
+      if (after) idx += 1
+      const inserted: Unit[] = movedUnit
+        ? [movedUnit]
+        : movedEls.map((el) => {
+            el.groupId = undefined
+            return { kind: 'element', el } as Unit
+          })
+      units.splice(idx, 0, ...inserted)
+    }
+
+    // Drop groups that lost all their members.
+    const keep = new Set(
+      units.filter((u) => u.kind === 'group' && u.members.length > 0).map((u) => (u as { group: LayerGroup }).group.id),
+    )
+    template.groups = (template.groups ?? []).filter((g) => keep.has(g.id))
+    if (selectedGroupId && !keep.has(selectedGroupId)) selectedGroupId = null
+
+    // List is front-to-back; assign z back-to-front.
+    let z = 1
+    for (let i = units.length - 1; i >= 0; i--) {
+      const u = units[i]
+      if (u.kind === 'group') {
+        if (u.members.length === 0) continue
+        for (let j = u.members.length - 1; j >= 0; j--) u.members[j].z = z++
+      } else {
+        u.el.z = z++
+      }
+    }
+    markDirty()
+    status = 'Layer order changed'
+  }
+
   function moveGroupLayer(front: boolean) {
     if (!template || selectedGroupMembers.length === 0) return
     const ids = new Set(selectedGroupMembers.map((e) => e.id))
@@ -3534,7 +3725,7 @@
             </div>
             <div class="layers">
               <div class="layers-tools">
-                <span class="layers-hint">Ctrl/⌘ click to multi-select</span>
+                <span class="layers-hint">Ctrl/Shift+click to multi-select · drag to reorder</span>
                 <button
                   class="mini-btn text-btn"
                   title="Group selected layers"
@@ -3548,7 +3739,20 @@
 
               {#each layerRows as row (row.kind === 'group' ? `g:${row.group.id}` : `e:${row.el.id}`)}
                 {#if row.kind === 'group'}
-                  <div class="layer-group-row" class:selected={selectedGroupId === row.group.id}>
+                  {@const gTarget = { kind: 'group', id: row.group.id } as const}
+                  <div
+                    class="layer-group-row"
+                    class:selected={selectedGroupId === row.group.id}
+                    class:drop-before={layerDropKey === layerKey(gTarget) && !layerDropAfter}
+                    class:drop-after={layerDropKey === layerKey(gTarget) && layerDropAfter}
+                    role="listitem"
+                    draggable={renamingGroupId !== row.group.id}
+                    ondragstart={(e) => startLayerDrag(e, { kind: 'group', id: row.group.id })}
+                    ondragover={(e) => overLayerRow(e, gTarget)}
+                    ondragleave={(e) => leaveLayerRow(e, gTarget)}
+                    ondrop={(e) => dropOnLayerRow(e, gTarget)}
+                    ondragend={endLayerDrag}
+                  >
                     <button
                       class="group-toggle"
                       title={row.group.collapsed ? 'Expand group' : 'Collapse group'}
@@ -3644,23 +3848,40 @@
                   {#if !row.group.collapsed}
                     {#each row.members as el (el.id)}
                       {@const Icon = iconFor(el)}
+                      {@const mTarget = { kind: 'element', id: el.id } as const}
                       <div
                         class:selected={selectedId === el.id}
                         class:picked={multiIds.includes(el.id)}
+                        class:drop-before={layerDropKey === layerKey(mTarget) && !layerDropAfter}
+                        class:drop-after={layerDropKey === layerKey(mTarget) && layerDropAfter}
                         class="layer-row indented"
                         role="button"
                         tabindex="0"
-                        onclick={(e) => togglePick(el.id, e.ctrlKey || e.metaKey)}
+                        draggable="true"
+                        onclick={(e) => clickLayerRow(e, el.id)}
                         onkeydown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') selectLayerElement(el.id)
                         }}
+                        ondragstart={(e) => startLayerDrag(e, { kind: 'elements', ids: [el.id] })}
+                        ondragover={(e) => overLayerRow(e, mTarget)}
+                        ondragleave={(e) => leaveLayerRow(e, mTarget)}
+                        ondrop={(e) => dropOnLayerRow(e, mTarget)}
+                        ondragend={endLayerDrag}
                       >
                         <input
                           class="layer-check"
                           type="checkbox"
                           checked={multiIds.includes(el.id)}
                           title="Select for grouping"
-                          onclick={(e) => e.stopPropagation()}
+                          onclick={(e) => {
+                            e.stopPropagation()
+                            if (e.shiftKey && layerAnchorId) {
+                              e.preventDefault()
+                              selectLayerRange(el.id, true)
+                            } else {
+                              layerAnchorId = el.id
+                            }
+                          }}
                           onchange={() => togglePick(el.id, true)}
                         />
                         <span class="layer-icon"><Icon size={14} /></span>
@@ -3692,23 +3913,40 @@
                   {/if}
                 {:else}
                   {@const Icon = iconFor(row.el)}
+                  {@const eTarget = { kind: 'element', id: row.el.id } as const}
                   <div
                     class:selected={selectedId === row.el.id}
                     class:picked={multiIds.includes(row.el.id)}
+                    class:drop-before={layerDropKey === layerKey(eTarget) && !layerDropAfter}
+                    class:drop-after={layerDropKey === layerKey(eTarget) && layerDropAfter}
                     class="layer-row"
                     role="button"
                     tabindex="0"
-                    onclick={(e) => togglePick(row.el.id, e.ctrlKey || e.metaKey)}
+                    draggable="true"
+                    onclick={(e) => clickLayerRow(e, row.el.id)}
                     onkeydown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') selectLayerElement(row.el.id)
                     }}
+                    ondragstart={(e) => startLayerDrag(e, { kind: 'elements', ids: [row.el.id] })}
+                    ondragover={(e) => overLayerRow(e, eTarget)}
+                    ondragleave={(e) => leaveLayerRow(e, eTarget)}
+                    ondrop={(e) => dropOnLayerRow(e, eTarget)}
+                    ondragend={endLayerDrag}
                   >
                     <input
                       class="layer-check"
                       type="checkbox"
                       checked={multiIds.includes(row.el.id)}
                       title="Select for grouping"
-                      onclick={(e) => e.stopPropagation()}
+                      onclick={(e) => {
+                        e.stopPropagation()
+                        if (e.shiftKey && layerAnchorId) {
+                          e.preventDefault()
+                          selectLayerRange(row.el.id, true)
+                        } else {
+                          layerAnchorId = row.el.id
+                        }
+                      }}
                       onchange={() => togglePick(row.el.id, true)}
                     />
                     <span class="layer-icon"><Icon size={14} /></span>
@@ -5940,6 +6178,18 @@
   }
   .layer-row:hover {
     background: var(--bg-hover);
+  }
+  .layer-row,
+  .layer-group-row {
+    user-select: none;
+  }
+  .layer-row.drop-before,
+  .layer-group-row.drop-before {
+    box-shadow: inset 0 2px 0 var(--accent-base);
+  }
+  .layer-row.drop-after,
+  .layer-group-row.drop-after {
+    box-shadow: inset 0 -2px 0 var(--accent-base);
   }
   .layer-row.selected {
     background: var(--accent-soft);
