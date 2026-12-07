@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, ArrowUp, ArrowDown, Ungroup, Info } from '@lucide/svelte'
+  import { Trash2, ArrowUp, ArrowDown, Ungroup, Info, SlidersHorizontal } from '@lucide/svelte'
   import { api } from '../lib/api'
   import {
     BARCODE_DEFS,
@@ -288,7 +288,10 @@
 </script>
 
 <aside class="inspector">
-  <div class="panel-head">Properties</div>
+  <div class="panel-head">
+    <SlidersHorizontal size={14} />
+    Properties
+  </div>
   <div class="panel-scroll">
     <section class="section">
       <div class="section-head">
@@ -757,40 +760,40 @@
                   <option value="right">Right</option>
                 </select>
               </label>
-              <div class="field check-stack">
-                <label class="checkbox-field">
-                  <input type="checkbox" bind:checked={selected.style.bold} onchange={commit} />
-                  <span>Bold</span>
-                </label>
-                <label class="checkbox-field">
-                  <input type="checkbox" bind:checked={selected.style.italic} onchange={commit} />
-                  <span>Italic</span>
-                </label>
-              </div>
-            </div>
-            <label class="field">
-              <span>Text size (pt)</span>
-              <input
-                class="input"
-                type="number"
-                min="4"
-                step="0.5"
-                placeholder="Auto"
-                title="Size of the text under the code (empty = automatic)"
-                value={selected.style.fontSizePt ?? ''}
-                oninput={(e) => {
-                  const n = Number(e.currentTarget.value)
-                  if (n > 0) selected!.style.fontSizePt = n
-                  else delete selected!.style.fontSizePt
-                  commit()
-                }}
-                onwheel={(e) =>
-                  wheelAdjust(e, selected!.style.fontSizePt ?? 10, 4, 200, 0.5, (value) => {
-                    selected!.style.fontSizePt = value
+              <label class="field">
+                <span>Text size (pt)</span>
+                <input
+                  class="input"
+                  type="number"
+                  min="4"
+                  step="0.5"
+                  placeholder="Auto"
+                  title="Size of the text under the code (empty = automatic)"
+                  value={selected.style.fontSizePt ?? ''}
+                  oninput={(e) => {
+                    const n = Number(e.currentTarget.value)
+                    if (n > 0) selected!.style.fontSizePt = n
+                    else delete selected!.style.fontSizePt
                     commit()
-                  })}
-              />
-            </label>
+                  }}
+                  onwheel={(e) =>
+                    wheelAdjust(e, selected!.style.fontSizePt ?? 10, 4, 200, 0.5, (value) => {
+                      selected!.style.fontSizePt = value
+                      commit()
+                    })}
+                />
+              </label>
+            </div>
+            <div class="field check-row">
+              <label class="checkbox-field">
+                <input type="checkbox" bind:checked={selected.style.bold} onchange={commit} />
+                <span>Bold</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" bind:checked={selected.style.italic} onchange={commit} />
+                <span>Italic</span>
+              </label>
+            </div>
             <label class="field">
               <span>Max lines</span>
               <input
@@ -1108,10 +1111,12 @@
     background: var(--bg-panel);
   }
   .panel-head {
-    height: 38px;
+    height: 34px;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    padding: 0 12px;
+    gap: 6px;
+    padding: 0 11px;
     font-size: var(--font-size-small);
     font-weight: 650;
     color: var(--text-secondary);
@@ -1257,17 +1262,25 @@
     background: var(--bg-hover);
     border-color: var(--border-strong);
   }
-  .check-stack {
+  /* Bold / Italic side by side: beside an input (check-stack, lined up with
+     the input box) or on a row of their own (check-row). */
+  .check-stack,
+  .check-row {
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 6px;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 16px;
   }
-  .check-stack .checkbox-field {
+  .check-stack .checkbox-field,
+  .check-row .checkbox-field {
     display: flex;
     align-items: center;
-    height: 22px;
+    height: 30px;
     gap: 6px;
+    white-space: nowrap;
+  }
+  .check-row .checkbox-field {
+    height: 24px;
   }
 
   .image-thumb {

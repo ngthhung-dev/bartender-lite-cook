@@ -500,21 +500,31 @@ func findSLDPath(args []string) string {
 	return ""
 }
 
-// SetUILanguage records the interface language ("vi" or "en") chosen in the
-// app, so native dialogs use it too.
+// SetUILanguage records the interface language ("en", "vi", "zh" or "ko")
+// chosen in the app, so native dialogs use it too.
 func (a *App) SetUILanguage(lang string) {
 	a.mu.Lock()
 	a.uiLang = lang
 	a.mu.Unlock()
 }
 
-// tr picks the English or Vietnamese text for native dialogs.
+// tr picks the text for native dialogs in the interface language. Chinese
+// and Korean come from dialogText, keyed by the English text.
 func (a *App) tr(en, vi string) string {
 	a.mu.RLock()
 	lang := a.uiLang
 	a.mu.RUnlock()
-	if lang == "vi" {
+	switch lang {
+	case "vi":
 		return vi
+	case "zh":
+		if t, ok := dialogText[en]; ok {
+			return t[0]
+		}
+	case "ko":
+		if t, ok := dialogText[en]; ok {
+			return t[1]
+		}
 	}
 	return en
 }

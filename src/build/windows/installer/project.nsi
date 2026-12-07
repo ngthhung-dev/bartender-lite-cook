@@ -61,9 +61,9 @@ ManifestDPIAware true
 !define MUI_FINISHPAGE_NOAUTOCLOSE # Wait on the INSTFILES page so the user can take a look into the details of the installation steps
 !define MUI_ABORTWARNING # This will warn the user if they exit from the installer.
 
-# Hộp chọn ngôn ngữ khi mở bộ cài (Tiếng Việt / English); nhớ lựa chọn cho lần gỡ cài đặt.
-!define MUI_LANGDLL_WINDOWTITLE "Ngôn ngữ cài đặt / Installer Language"
-!define MUI_LANGDLL_INFO "Chọn ngôn ngữ cài đặt:$\r$\nPlease select a language:"
+# Hộp chọn ngôn ngữ khi mở bộ cài (Tiếng Việt / English / 简体中文 / 한국어); nhớ lựa chọn cho lần gỡ cài đặt.
+!define MUI_LANGDLL_WINDOWTITLE "Ngôn ngữ cài đặt / Installer Language / 安装语言 / 설치 언어"
+!define MUI_LANGDLL_INFO "Chọn ngôn ngữ cài đặt:$\r$\nPlease select a language:$\r$\n请选择安装语言 / 설치 언어를 선택하세요:"
 !define MUI_LANGDLL_ALWAYSSHOW
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "Software\bartender-lite"
@@ -81,6 +81,8 @@ ManifestDPIAware true
 # Ngôn ngữ đầu tiên là mặc định.
 !insertmacro MUI_LANGUAGE "Vietnamese"
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_LANGUAGE "Korean"
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
 !include "lang.nsh"

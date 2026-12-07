@@ -84,13 +84,17 @@
     Workflow,
     ZoomIn,
     ZoomOut,
+    Shapes,
+    MousePointerClick,
   } from '@lucide/svelte'
   import Quill from 'quill'
   import 'quill/dist/quill.snow.css'
   import { marked } from 'marked'
   import helpMarkdown from './lib/help.md?raw'
   import helpMarkdownVi from './lib/help.vi.md?raw'
-  import { initLang, lang, setLang, startDomTranslation, t } from './lib/i18n'
+  import helpMarkdownZh from './lib/help.zh.md?raw'
+  import helpMarkdownKo from './lib/help.ko.md?raw'
+  import { initLang, lang, LANGS, setLang, startDomTranslation, t, type Lang } from './lib/i18n'
   import { nextThemeMode, setThemeMode, theme, themeMode, type ThemeMode } from './lib/theme'
   import DesignerCanvas from './components/DesignerCanvas.svelte'
   import Inspector from './components/Inspector.svelte'
@@ -156,6 +160,9 @@
   let newConfirmOpen = $state(false)
   let closeConfirmOpen = $state(false)
   let exportMenuOpen = $state(false)
+  let langMenuOpen = $state(false)
+  let langMenuPos = $state({ right: 0, y: 0 })
+  let langButton: HTMLButtonElement | undefined = $state()
   let exportButton = $state<HTMLButtonElement | null>(null)
   let exportMenuPos = $state({ x: 0, y: 0 })
   let codeImportOpen = $state(false)
@@ -226,7 +233,8 @@
   let metadataTags = $state('')
   let metadataCustom = $state<Array<{ key: string; value: string }>>([])
   let helpOpen = $state(false)
-  let helpHtml = $derived(marked.parse($lang === 'vi' ? helpMarkdownVi : helpMarkdown) as string)
+  const helpByLang: Record<Lang, string> = { en: helpMarkdown, vi: helpMarkdownVi, zh: helpMarkdownZh, ko: helpMarkdownKo }
+  let helpHtml = $derived(marked.parse(helpByLang[$lang]) as string)
   let printerSettingsOpen = $state(false)
   let printerDraft = $state<PrinterProfile | null>(null)
   let printerSettingsError = $state('')
@@ -1117,6 +1125,19 @@
     } finally {
       codeImportBusy = false
     }
+  }
+
+  function toggleLangMenu() {
+    if (!langMenuOpen && langButton) {
+      const rect = langButton.getBoundingClientRect()
+      langMenuPos = { right: Math.round(window.innerWidth - rect.right), y: Math.round(rect.bottom + 4) }
+    }
+    langMenuOpen = !langMenuOpen
+  }
+
+  function pickLang(next: Lang) {
+    langMenuOpen = false
+    setLang(next)
   }
 
   function toggleExportMenu() {
@@ -3038,6 +3059,10 @@
       zoomOut()
     }
     if (event.key === 'Escape') {
+      if (langMenuOpen) {
+        langMenuOpen = false
+        return
+      }
       if (textEditorOpen) {
         closeTextEditor()
         return
@@ -3217,11 +3242,14 @@
       <div class="tb-group">
         <button
           class="tb-btn lang-btn"
+          bind:this={langButton}
           title="Language / Ngôn ngữ"
-          onclick={() => setLang($lang === 'vi' ? 'en' : 'vi')}
+          aria-expanded={langMenuOpen}
+          onclick={toggleLangMenu}
         >
           <Languages size={16} />
-          <span data-no-i18n>{$lang === 'vi' ? 'VI' : 'EN'}</span>
+          <span data-no-i18n>{LANGS.find((l) => l.id === $lang)?.short ?? 'EN'}</span>
+          <ChevronDown size={13} />
         </button>
         <button
           class="tb-btn icon-only"
@@ -3690,6 +3718,17 @@
     </div>
   </div>
 
+  {#if langMenuOpen}
+    <div class="tb-menu-backdrop" role="presentation" onclick={() => (langMenuOpen = false)}></div>
+    <div class="tb-menu lang-menu" role="menu" data-no-i18n style="right: {langMenuPos.right}px; top: {langMenuPos.y}px">
+      {#each LANGS as l (l.id)}
+        <button role="menuitemradio" aria-checked={$lang === l.id} class:active={$lang === l.id} onclick={() => pickLang(l.id)}>
+          <strong>{l.name}</strong><span>{l.short}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
+
   {#if exportMenuOpen}
     <div class="tb-menu-backdrop" role="presentation" onclick={() => (exportMenuOpen = false)}></div>
     <div class="tb-menu" role="menu" style="left: {exportMenuPos.x}px; top: {exportMenuPos.y}px">
@@ -3715,7 +3754,7 @@
     {#if leftDockOpen}
       <aside class="left-rail">
         <div class="panel-head">
-          <Layers size={14} />
+          <Shapes size={14} />
           Objects
         </div>
         <div class="toolbox">
@@ -3740,7 +3779,10 @@
           <button class="tool" onclick={() => addElement('line')}><Minus size={17} /><span>Line</span></button>
         </div>
 
-        <div class="panel-head context-head">Context</div>
+        <div class="panel-head context-head">
+          <MousePointerClick size={14} />
+          Context
+        </div>
         <div class="context-body">
           {#if selectedElement}
             <div class="context-title">
@@ -4984,10 +5026,11 @@
                 class="select settings-lang"
                 data-no-i18n
                 value={$lang}
-                onchange={(e) => setLang(e.currentTarget.value === 'vi' ? 'vi' : 'en')}
+                onchange={(e) => setLang(e.currentTarget.value as Lang)}
               >
-                <option value="vi">Tiếng Việt</option>
-                <option value="en">English</option>
+                {#each LANGS as l (l.id)}
+                  <option value={l.id}>{l.name}</option>
+                {/each}
               </select>
             </div>
             <div class="settings-row">
@@ -5906,6 +5949,13 @@
   }
   .tb-menu button:hover {
     background: var(--bg-hover);
+  }
+  .lang-menu {
+    min-width: 160px;
+  }
+  .tb-menu button.active {
+    background: var(--accent-soft);
+    color: var(--accent-base);
   }
   .tb-menu button span {
     color: var(--text-muted);

@@ -1,16 +1,29 @@
-// Interface language (English / Vietnamese).
+// Interface language (English, Vietnamese, Simplified Chinese, Korean).
 //
-// The UI is written in English. In Vietnamese mode a MutationObserver
+// The UI is written in English. In another language a MutationObserver
 // translates every visible text node and the title / placeholder /
-// aria-label / alt attributes through the dictionary in i18n-vi.ts, and
-// keeps the English original so switching back restores it. User content is
-// never touched: inputs, textareas, contenteditable editors and anything
-// inside [data-no-i18n] are skipped.
+// aria-label / alt attributes through that language's dictionary
+// (i18n-vi.ts, i18n-zh.ts, i18n-ko.ts), and keeps the English original so
+// switching back restores it. User content is never touched: inputs,
+// textareas, contenteditable editors and anything inside [data-no-i18n] are
+// skipped.
 
 import { get, writable } from 'svelte/store'
 import { VI, VI_PATTERNS } from './i18n-vi'
+import { ZH, ZH_PATTERNS } from './i18n-zh'
+import { KO, KO_PATTERNS } from './i18n-ko'
 
-export type Lang = 'en' | 'vi'
+export type Lang = 'en' | 'vi' | 'zh' | 'ko'
+
+/** Languages in the order the language menu lists them, with native names. */
+export const LANGS: { id: Lang; name: string; short: string }[] = [
+  { id: 'vi', name: 'Tiếng Việt', short: 'VI' },
+  { id: 'en', name: 'English', short: 'EN' },
+  { id: 'zh', name: '简体中文', short: '中' },
+  { id: 'ko', name: '한국어', short: '한' },
+]
+
+const isLang = (v: unknown): v is Lang => v === 'en' || v === 'vi' || v === 'zh' || v === 'ko'
 
 export const lang = writable<Lang>('en')
 
@@ -22,12 +35,12 @@ const INSTALLER_KEY = 'bartender-lite.lang.installer'
  * installer language changed since (a reinstall in another language wins).
  */
 export function initLang(installerLang: string | undefined) {
-  const installer: Lang = installerLang === 'vi' ? 'vi' : 'en'
+  const installer: Lang = isLang(installerLang) ? installerLang : 'en'
   let next = installer
   try {
     const saved = localStorage.getItem(LANG_KEY)
     const seen = localStorage.getItem(INSTALLER_KEY)
-    if ((saved === 'vi' || saved === 'en') && seen === installer) next = saved
+    if (isLang(saved) && seen === installer) next = saved
     localStorage.setItem(INSTALLER_KEY, installer)
     localStorage.setItem(LANG_KEY, next)
   } catch {
@@ -45,41 +58,57 @@ export function setLang(next: Lang) {
   lang.set(next)
 }
 
+type Pattern = { re: RegExp; order: number[]; out: string }
+type Dict = { words: Record<string, string>; patterns: Pattern[] }
+
 // Longest fixed text first, so "Copied {0} object{1}" wins over "{0} objects".
 const literalLength = (en: string) => en.replace(/\{\d+\}/g, '').length
-const compiled = [...VI_PATTERNS].sort((a, b) => literalLength(b[0]) - literalLength(a[0])).map(([en, vi]) => {
-  const parts = en.split(/\{\d+\}/)
-  const order = [...en.matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1]))
-  const source = parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)')
-  return { re: new RegExp(`^${source}$`, 's'), order, vi }
-})
 
-function lookup(key: string): string | undefined {
-  const hit = VI[key]
+function compile(words: Record<string, string>, patterns: [string, string][]): Dict {
+  const compiled = [...patterns]
+    .sort((a, b) => literalLength(b[0]) - literalLength(a[0]))
+    .map(([en, out]) => {
+      const parts = en.split(/\{\d+\}/)
+      const order = [...en.matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1]))
+      const source = parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)')
+      return { re: new RegExp(`^${source}$`, 's'), order, out }
+    })
+  return { words, patterns: compiled }
+}
+
+const DICTS: Partial<Record<Lang, Dict>> = {
+  vi: compile(VI, VI_PATTERNS),
+  zh: compile(ZH, ZH_PATTERNS),
+  ko: compile(KO, KO_PATTERNS),
+}
+
+function lookup(dict: Dict, key: string): string | undefined {
+  const hit = dict.words[key]
   if (hit !== undefined) return hit
-  for (const p of compiled) {
+  for (const p of dict.patterns) {
     const m = p.re.exec(key)
     if (!m) continue
     const values: string[] = []
     p.order.forEach((n, i) => {
       const v = m[i + 1] ?? ''
       const core = v.trim()
-      const hit = core && core.length < key.length ? lookup(core) : undefined
-      values[n] = hit !== undefined ? v.replace(core, hit) : v
+      const sub = core && core.length < key.length ? lookup(dict, core) : undefined
+      values[n] = sub !== undefined ? v.replace(core, sub) : v
     })
-    return p.vi.replace(/\{(\d+)\}/g, (_, n) => values[Number(n)] ?? '')
+    return p.out.replace(/\{(\d+)\}/g, (_, n) => values[Number(n)] ?? '')
   }
   return undefined
 }
 
 /** Translates one English UI string into the current language. */
 export function t(text: string): string {
-  if (get(lang) !== 'vi' || !text) return text
+  const dict = DICTS[get(lang)]
+  if (!dict || !text) return text
   const lead = text.match(/^\s*/)?.[0] ?? ''
   const trail = text.slice(lead.length).match(/\s*$/)?.[0] ?? ''
   const core = text.slice(lead.length, text.length - trail.length)
   if (!core || !/[A-Za-z]/.test(core)) return text
-  const out = lookup(core) ?? lookup(core.replace(/\s+/g, ' '))
+  const out = lookup(dict, core) ?? lookup(dict, core.replace(/\s+/g, ' '))
   return out === undefined ? text : lead + out + trail
 }
 
