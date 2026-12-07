@@ -4953,6 +4953,20 @@
           <button class="modal-close" title="Close" onclick={closeElementProps}>×</button>
         </header>
         <div class="props-split">
+          <div class="props-preview" aria-label="Object preview">
+            {#if propsPreview}
+              <img
+                src={propsPreview.url}
+                alt="Object preview"
+                style="aspect-ratio: {propsPreview.wMm} / {propsPreview.hMm}"
+              />
+            {:else if !propsPreviewError}
+              <span class="props-preview-note">Rendering…</span>
+            {/if}
+            {#if propsPreviewError}
+              <span class="props-preview-note error" data-no-i18n>{propsPreviewError}</span>
+            {/if}
+          </div>
           <div class="props-body">
             <Inspector
               {template}
@@ -4975,20 +4989,6 @@
                 openTextEditor(id)
               }}
             />
-          </div>
-          <div class="props-preview" aria-label="Object preview">
-            {#if propsPreview}
-              <img
-                src={propsPreview.url}
-                alt="Object preview"
-                style="aspect-ratio: {propsPreview.wMm} / {propsPreview.hMm}"
-              />
-            {:else if !propsPreviewError}
-              <span class="props-preview-note">Rendering…</span>
-            {/if}
-            {#if propsPreviewError}
-              <span class="props-preview-note error" data-no-i18n>{propsPreviewError}</span>
-            {/if}
           </div>
         </div>
         <footer class="modal-foot">
@@ -6413,7 +6413,7 @@
   .modal.props-modal {
     width: 860px;
   }
-  /* Properties list on the left, live preview on the right. */
+  /* Live preview on the left, properties list on the right. */
   .props-split {
     display: flex;
     min-height: 0;
@@ -6431,7 +6431,7 @@
     flex: 1 1 0;
     min-width: 0;
     padding: 16px;
-    border-left: 1px solid var(--border-default);
+    border-right: 1px solid var(--border-default);
     /* Checkerboard so white parts of the object stay visible. */
     background-color: var(--bg-subtle);
     background-image:
