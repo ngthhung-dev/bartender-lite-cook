@@ -5555,12 +5555,13 @@
                   onclick={() => choosePrinterDraft(printer.id)}
                 >
                   <span class="printer-name">
-                    {printer.name}
+                    <span class="printer-title">{printer.name}</span>
                     {#if printer.id === defaultPrinterId}<em>default</em>{/if}
                   </span>
                   <span class="printer-meta"
-                    >{printer.protocol.toUpperCase()} · {printer.mode} · {printer.widthMm}×{printer.heightMm}mm · {printer.address}</span
+                    >{printer.protocol.toUpperCase()} · {printer.mode} · {printer.widthMm}×{printer.heightMm} mm</span
                   >
+                  <span class="printer-meta printer-addr">{printer.address}</span>
                 </button>
               {/each}
               {#if deletedPrinterCount > 0}
@@ -5572,195 +5573,214 @@
 
             {#if printerDraft}
               <div class="printer-form">
-                <label class="field">
-                  <span>Display name</span>
-                  <input
-                    class="input"
-                    value={printerDraft.name}
-                    placeholder="Warehouse Zebra"
-                    oninput={(e) => {
-                      if (printerDraft) printerDraft.name = e.currentTarget.value
-                    }}
-                  />
-                </label>
-                <div class="field-row">
-                  <label class="field">
-                    <span>Paper width (mm)</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="10"
-                      step="0.1"
-                      value={printerDraft.widthMm}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.widthMm = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                  <label class="field">
-                    <span>Paper height (mm)</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="10"
-                      step="0.1"
-                      value={printerDraft.heightMm}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.heightMm = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                  <label class="field">
-                    <span>Resolution</span>
-                    <select
-                      class="select"
-                      value={printerDraft.dpi}
-                      onchange={(e) => {
-                        if (printerDraft) printerDraft.dpi = Number(e.currentTarget.value)
-                      }}
-                    >
-                      <option value={203}>203 dpi</option>
-                      <option value={300}>300 dpi</option>
-                      <option value={600}>600 dpi</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <label class="field">
-                    <span>Mode</span>
-                    <select
-                      class="select"
-                      value={printerDraft.mode}
-                      onchange={(e) => {
-                        if (printerDraft) printerDraft.mode = e.currentTarget.value as 'native' | 'raster'
-                      }}
-                    >
-                      <option value="native">Native (ZPL/TSPL)</option>
-                      <option value="raster">Raster (exact preview)</option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <span>Darkness</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="1"
-                      max="30"
-                      value={printerDraft.darkness}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.darkness = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                  <label class="field">
-                    <span>Speed</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="1"
-                      max="14"
-                      value={printerDraft.speed}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.speed = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                </div>
+                <div class="printer-form-body">
+                  <section class="printer-section">
+                    <label class="field">
+                      <span>Display name</span>
+                      <input
+                        class="input"
+                        value={printerDraft.name}
+                        placeholder="Warehouse Zebra"
+                        oninput={(e) => {
+                          if (printerDraft) printerDraft.name = e.currentTarget.value
+                        }}
+                      />
+                    </label>
+                    <div class="printer-cols-2">
+                      <label class="field">
+                        <span>Mode</span>
+                        <select
+                          class="select"
+                          value={printerDraft.mode}
+                          onchange={(e) => {
+                            if (printerDraft) printerDraft.mode = e.currentTarget.value as 'native' | 'raster'
+                          }}
+                        >
+                          <option value="native">Native (ZPL/TSPL)</option>
+                          <option value="raster">Raster (exact preview)</option>
+                        </select>
+                      </label>
+                      <label class="field">
+                        <span>Resolution</span>
+                        <select
+                          class="select"
+                          value={printerDraft.dpi}
+                          onchange={(e) => {
+                            if (printerDraft) printerDraft.dpi = Number(e.currentTarget.value)
+                          }}
+                        >
+                          <option value={203}>203 dpi</option>
+                          <option value={300}>300 dpi</option>
+                          <option value={600}>600 dpi</option>
+                        </select>
+                      </label>
+                    </div>
+                  </section>
 
-                <label class="field">
-                  <span>Connection / address</span>
-                  <input
-                    class="input"
-                    value={printerDraft.address}
-                    placeholder="192.168.1.50:9100"
-                    oninput={(e) => {
-                      if (printerDraft) printerDraft.address = e.currentTarget.value
-                    }}
-                  />
-                </label>
-                <p class="print-hint">
-                  Network: <code>192.168.1.50:9100</code> · Windows USB/local queue:
-                  <code>spool:Zebra ZD230</code> · Linux USB: <code>/dev/usb/lp0</code> ·
-                  test file: <code>file:/tmp/job.zpl</code>
-                </p>
+                  <section class="printer-section">
+                    <h4>Connection</h4>
+                    <div class="printer-address">
+                      <input
+                        class="input"
+                        aria-label="Connection / address"
+                        value={printerDraft.address}
+                        placeholder="192.168.1.50:9100"
+                        oninput={(e) => {
+                          if (printerDraft) printerDraft.address = e.currentTarget.value
+                        }}
+                      />
+                      <button class="btn" onclick={testPrinterDraft} disabled={printerSettingsBusy}>Test connection</button>
+                    </div>
+                    <p class="print-hint">
+                      Network: <code>192.168.1.50:9100</code> · Windows USB/local queue:
+                      <code>spool:Zebra ZD230</code> · Linux USB: <code>/dev/usb/lp0</code> ·
+                      test file: <code>file:/tmp/job.zpl</code>
+                    </p>
+                    {#if printerTestResult}
+                      <p class:print-error={printerTestResult.startsWith('Failed')} class="print-hint">{printerTestResult}</p>
+                    {/if}
+                  </section>
 
-                <div class="layout-label">Calibration</div>
-                <div class="field-row">
-                  <label class="field">
-                    <span>Offset X (mm)</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="-20"
-                      max="20"
-                      step="0.1"
-                      value={printerDraft.offsetXMm ?? 0}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.offsetXMm = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                  <label class="field">
-                    <span>Offset Y (mm)</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="-20"
-                      max="20"
-                      step="0.1"
-                      value={printerDraft.offsetYMm ?? 0}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.offsetYMm = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                </div>
-                <div class="field-row">
-                  <label class="field">
-                    <span>Media sensor</span>
-                    <select
-                      class="select"
-                      value={printerDraft.mediaType ?? 'gap'}
-                      onchange={(e) => {
-                        if (printerDraft) printerDraft.mediaType = e.currentTarget.value as 'gap' | 'blackmark' | 'continuous'
-                      }}
-                    >
-                      <option value="gap">Gap between labels</option>
-                      <option value="blackmark">Black mark</option>
-                      <option value="continuous">Continuous roll</option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <span>Gap / mark (mm)</span>
-                    <input
-                      class="input"
-                      type="number"
-                      min="0"
-                      max="20"
-                      step="0.1"
-                      value={printerDraft.gapMm ?? 2}
-                      oninput={(e) => {
-                        if (printerDraft) printerDraft.gapMm = Number(e.currentTarget.value)
-                      }}
-                    />
-                  </label>
-                </div>
-                <p class="print-hint">
-                  Calibration shifts the whole label. Start with offset 0; adjust X/Y in 0.5 mm
-                  steps if the print is consistently off. Gap is for TSPL media tracking.
-                </p>
+                  <section class="printer-section">
+                    <h4>Paper</h4>
+                    <div class="printer-cols-4">
+                      <label class="field">
+                        <span>Paper width (mm)</span>
+                        <input
+                          class="input"
+                          type="number"
+                          min="10"
+                          step="0.1"
+                          value={printerDraft.widthMm}
+                          oninput={(e) => {
+                            if (printerDraft) printerDraft.widthMm = Number(e.currentTarget.value)
+                          }}
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Paper height (mm)</span>
+                        <input
+                          class="input"
+                          type="number"
+                          min="10"
+                          step="0.1"
+                          value={printerDraft.heightMm}
+                          oninput={(e) => {
+                            if (printerDraft) printerDraft.heightMm = Number(e.currentTarget.value)
+                          }}
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Media sensor</span>
+                        <select
+                          class="select"
+                          value={printerDraft.mediaType ?? 'gap'}
+                          onchange={(e) => {
+                            if (printerDraft)
+                              printerDraft.mediaType = e.currentTarget.value as 'gap' | 'blackmark' | 'continuous'
+                          }}
+                        >
+                          <option value="gap">Gap between labels</option>
+                          <option value="blackmark">Black mark</option>
+                          <option value="continuous">Continuous roll</option>
+                        </select>
+                      </label>
+                      <label class="field">
+                        <span>Gap / mark (mm)</span>
+                        <input
+                          class="input"
+                          type="number"
+                          min="0"
+                          max="20"
+                          step="0.1"
+                          value={printerDraft.gapMm ?? 2}
+                          oninput={(e) => {
+                            if (printerDraft) printerDraft.gapMm = Number(e.currentTarget.value)
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </section>
 
-                <div class="print-summary">
-                  <span>{printerDraft.protocol.toUpperCase()}</span>
-                  <span>{printerDraft.dpi} dpi</span>
-                  <span>{printerDraft.widthMm} × {printerDraft.heightMm} mm</span>
+                  <div class="printer-cols-2">
+                    <section class="printer-section">
+                      <h4>Print quality</h4>
+                      <div class="printer-cols-2">
+                        <label class="field">
+                          <span>Darkness</span>
+                          <input
+                            class="input"
+                            type="number"
+                            min="1"
+                            max="30"
+                            value={printerDraft.darkness}
+                            oninput={(e) => {
+                              if (printerDraft) printerDraft.darkness = Number(e.currentTarget.value)
+                            }}
+                          />
+                        </label>
+                        <label class="field">
+                          <span>Speed</span>
+                          <input
+                            class="input"
+                            type="number"
+                            min="1"
+                            max="14"
+                            value={printerDraft.speed}
+                            oninput={(e) => {
+                              if (printerDraft) printerDraft.speed = Number(e.currentTarget.value)
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </section>
+                    <section class="printer-section">
+                      <h4>Calibration</h4>
+                      <div class="printer-cols-2">
+                        <label class="field">
+                          <span>Offset X (mm)</span>
+                          <input
+                            class="input"
+                            type="number"
+                            min="-20"
+                            max="20"
+                            step="0.1"
+                            value={printerDraft.offsetXMm ?? 0}
+                            oninput={(e) => {
+                              if (printerDraft) printerDraft.offsetXMm = Number(e.currentTarget.value)
+                            }}
+                          />
+                        </label>
+                        <label class="field">
+                          <span>Offset Y (mm)</span>
+                          <input
+                            class="input"
+                            type="number"
+                            min="-20"
+                            max="20"
+                            step="0.1"
+                            value={printerDraft.offsetYMm ?? 0}
+                            oninput={(e) => {
+                              if (printerDraft) printerDraft.offsetYMm = Number(e.currentTarget.value)
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </section>
+                  </div>
+                  <p class="print-hint">
+                    Calibration shifts the whole label. Start with offset 0; adjust X/Y in 0.5 mm
+                    steps if the print is consistently off. Gap is for TSPL media tracking.
+                  </p>
+                  {#if printerSettingsError}
+                    <p class="print-error">{printerSettingsError}</p>
+                  {/if}
                 </div>
 
                 <div class="printer-actions">
                   <button class="btn primary" onclick={savePrinterDraft} disabled={printerSettingsBusy}>
                     {printerSettingsBusy ? 'Working…' : 'Save'}
                   </button>
-                  <button class="btn" onclick={testPrinterDraft} disabled={printerSettingsBusy}>Test connection</button>
                   <button class="btn" onclick={resetPrinterDraft} disabled={printerSettingsBusy}>Reset defaults</button>
                   <button
                     class="btn"
@@ -5779,13 +5799,6 @@
                     {printerDeleteArmed === printerDraft.id ? 'Confirm delete' : 'Delete'}
                   </button>
                 </div>
-
-                {#if printerTestResult}
-                  <p class:print-error={printerTestResult.startsWith('Failed')} class="print-hint">{printerTestResult}</p>
-                {/if}
-                {#if printerSettingsError}
-                  <p class="print-error">{printerSettingsError}</p>
-                {/if}
               </div>
             {/if}
           </div>
@@ -7977,7 +7990,7 @@
     width: 640px;
   }
   .modal.settings-modal.wide {
-    width: 820px;
+    width: 900px;
   }
   .settings-tabs {
     display: flex;
@@ -8086,21 +8099,30 @@
   }
 
   /* Printer settings (App settings → Printers) */
+  .modal.settings-modal.wide .modal-body {
+    overflow: hidden;
+  }
   .printer-grid {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     gap: 12px;
+    height: min(540px, calc(66vh - 28px));
+    min-height: 0;
   }
   .printer-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 2px;
   }
   .printer-row {
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 7px 8px;
+    gap: 2px;
+    padding: 8px 10px;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     background: var(--bg-app);
@@ -8129,13 +8151,26 @@
   }
   .printer-name {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
-    font-size: 11.5px;
+    margin-bottom: 2px;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1.35;
+  }
+  .printer-title {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .printer-name em {
-    padding: 0 5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    padding: 1px 6px;
     border-radius: 999px;
     background: var(--accent-base);
     color: #fff;
@@ -8143,6 +8178,8 @@
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0.04em;
+    line-height: 1.4;
+    white-space: nowrap;
     text-transform: uppercase;
   }
   .printer-meta {
@@ -8156,16 +8193,72 @@
   .printer-form {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    padding: 10px;
+    min-height: 0;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
     background: var(--bg-app);
   }
+  .printer-form-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 14px;
+  }
+  .printer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .printer-section h4 {
+    margin: 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-default);
+    color: var(--text-secondary, var(--text-muted));
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .printer-cols-2,
+  .printer-cols-4 {
+    display: grid;
+    gap: 8px 10px;
+    align-items: end;
+  }
+  .printer-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .printer-cols-2 > .printer-section {
+    align-self: start;
+  }
+  .printer-cols-4 {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
+  }
+  .printer-address {
+    display: flex;
+    gap: 8px;
+  }
+  .printer-address .input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+  }
+  .printer-address .btn {
+    flex-shrink: 0;
+  }
   .printer-actions {
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-default);
+    background: var(--bg-panel);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
   .printer-actions .btn.danger {
     margin-left: auto;
@@ -8177,6 +8270,7 @@
     border-color: var(--danger-base);
   }
   .printer-restore {
+    flex-shrink: 0;
     margin-top: 4px;
     font-size: 11.5px;
   }
