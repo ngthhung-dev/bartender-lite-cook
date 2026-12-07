@@ -4026,7 +4026,7 @@
       </button>
     {/if}
     <span class="status-item">{status}</span>
-    <span class="status-sep"></span>
+    <span class="status-spacer"></span>
     <span class="status-item">Version {appInfo?.version ?? '—'}</span>
   </footer>
 
