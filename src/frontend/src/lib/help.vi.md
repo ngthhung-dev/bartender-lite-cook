@@ -31,7 +31,7 @@ Lưu nhãn ra file:
 | **Hình ảnh JPEG** | `.jpg` | Ảnh nhẹ hơn PNG |
 | **Tài liệu PDF** | `.pdf` | In ở tiệm, in bằng máy in văn phòng, lưu hồ sơ |
 
-Ảnh và PDF xuất theo **bản ghi dữ liệu đang chọn** (xem **Dữ liệu**).
+Ảnh và PDF xuất theo **bản ghi dữ liệu đang chọn** (xem **Nguồn dữ liệu**).
 
 ### Xem trước
 Hiện **cả trang giấy đúng như khi in**: khổ giấy, lề, nhiều tem trên một tờ
@@ -50,7 +50,7 @@ Gửi nhãn xuống máy in.
 - In hàng loạt: **Huỷ phần còn lại** dừng trước tem kế tiếp; tem đã gửi xuống
   máy in thì không thu lại được.
 
-### Dữ liệu
+### Nguồn dữ liệu
 **In tem hàng loạt từ danh sách**, giống trộn thư trong Word.
 
 1. Nạp dữ liệu: **Excel** (`.xlsx`), **CSV**, **TSV**, **JSON**; truy vấn
@@ -78,7 +78,7 @@ mạng nội bộ của máy. Mặc định tắt; chỉ bật khi có hệ th�
   đã chọn, rồi chuyển file sang `processed/` (lỗi thì sang `error/`). Mỗi file
   chỉ in một lần. Ví dụ: kho xuất danh sách hàng nhập vào thư mục chung, tem tự
   in ra.
-- **Truy vấn SQL định kỳ**: dùng kết nối SQL Server đã lưu trong **Dữ liệu**,
+- **Truy vấn SQL định kỳ**: dùng kết nối SQL Server đã lưu trong **Nguồn dữ liệu**,
   cứ mỗi X giây chạy câu truy vấn. Lần đầu in tất cả, các lần sau **chỉ in dòng
   mới**. Ví dụ: có đơn hàng mới trong cơ sở dữ liệu thì tem giao hàng tự in.
 
@@ -114,7 +114,7 @@ dùng có thể xoá và khôi phục lại sau.
 - **Kiểm tra kết nối** để thử máy in mạng có phản hồi không.
 
 **Cách dùng thường ngày:** khai báo máy in một lần ở ⚙ → Máy in → thiết kế tem → in
-nhiều thì nạp Excel ở **Dữ liệu** và gắn `{{cột}}` → **Xem trước** → **In**.
+nhiều thì nạp Excel ở **Nguồn dữ liệu** và gắn `{{cột}}` → **Xem trước** → **In**.
 **Tự động hoá** dành cho khi muốn tem tự in ra mà không cần ai bấm.
 
 ## 1. Bắt đầu một nhãn
@@ -185,7 +185,7 @@ sửa nội dung ở đó và trên thanh công cụ. Khổ nhãn, bố cục v�
 
 ## 5. Trường dữ liệu và cơ sở dữ liệu
 
-Mở **Dữ liệu** để tải bản ghi. Bartender Lite không gắn với cơ sở dữ liệu hay
+Mở **Nguồn dữ liệu** để tải bản ghi. Bartender Lite không gắn với cơ sở dữ liệu hay
 ngành nghề cụ thể nào; bảng nào có cột đều dùng được:
 
 - CSV, TSV, JSON và Excel (`.xlsx` / `.xlsm`).
@@ -206,7 +206,7 @@ Notes: {{notes}}
 ```
 
 Trong ô bảng, gõ `{{column}}` hoặc chọn ô rồi dùng menu **Trường**. Bảng
-**Dữ liệu** chọn bản ghi hiển thị trên khung vẽ và bản xem trước. Bộ dữ liệu đang
+**Nguồn dữ liệu** chọn bản ghi hiển thị trên khung vẽ và bản xem trước. Bộ dữ liệu đang
 dùng sẽ được xoá khi tạo nhãn mới hoặc mở mẫu khác, để bản xem trước và phạm vi
 in luôn khớp với công việc hiện tại.
 
@@ -250,7 +250,7 @@ Thiết lập chung:
 
 **Truy vấn SQL định kỳ**:
 
-- Dùng kết nối SQL Server đã lưu trong **Dữ liệu**; mật khẩu vẫn được mã hoá.
+- Dùng kết nối SQL Server đã lưu trong **Nguồn dữ liệu**; mật khẩu vẫn được mã hoá.
 - Lần chạy đầu in mọi dòng truy vấn trả về.
 - Các lần sau chỉ in dòng chưa gặp.
 - Mỗi dòng được nhận dạng bằng SHA-256 của nội dung dòng; dùng `ORDER BY` và khoá
@@ -292,7 +292,7 @@ của mã vạch. Các loại 1D/2D thông dụng được bật sẵn; chỉ b�
 
 Khi đổi loại mã, Bartender Lite kiểm tra dữ liệu hiện tại. Nếu không hợp lệ với
 loại mới, một dữ liệu mẫu hợp lệ được điền tự động và có ghi chú dưới ô
-**Dữ liệu**. Sau đó bạn thay bằng giá trị của mình. Dòng chữ đỏ giải thích quy tắc
+**Nguồn dữ liệu**. Sau đó bạn thay bằng giá trị của mình. Dòng chữ đỏ giải thích quy tắc
 khi dữ liệu sai; bảng kiểm tra ở thanh trạng thái cũng báo lỗi mã vạch.
 
 Mã QR có thiết lập **Mức sửa lỗi** trong Thuộc tính:

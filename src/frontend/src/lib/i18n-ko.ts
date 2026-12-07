@@ -12,6 +12,7 @@ export const KO: Record<string, string> = {
   Export: '내보내기',
   Preview: '미리 보기',
   Print: '인쇄',
+  'Data source': '데이터 소스',
   Data: '데이터',
   Automations: '자동화',
   'Main toolbar': '기본 도구 모음',

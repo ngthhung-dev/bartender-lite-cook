@@ -3772,7 +3772,7 @@
       <div class="tb-group">
         <button class="tb-btn" title="Data sources" onclick={openData}>
           <Database size={16} />
-          <span>Data</span>
+          <span>Data source</span>
         </button>
         <button class="tb-btn" title="Automations" onclick={openConnectors}>
           <Workflow size={16} />

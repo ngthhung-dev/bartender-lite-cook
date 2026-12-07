@@ -13,6 +13,7 @@ export const VI: Record<string, string> = {
   Export: 'Xuất',
   Preview: 'Xem trước',
   Print: 'In',
+  'Data source': 'Nguồn dữ liệu',
   Data: 'Dữ liệu',
   Automations: 'Tự động hoá',
   'Main toolbar': 'Thanh công cụ chính',

@@ -29,7 +29,7 @@ Saves the label to a file:
 | **Image JPEG** | `.jpg` | Smaller image than PNG |
 | **Document PDF** | `.pdf` | Print shops, office printers, archiving |
 
-Images and PDFs use the **currently selected data record** (see **Data**).
+Images and PDFs use the **currently selected data record** (see **Data source**).
 
 ### Preview
 Shows **the whole page exactly as it will print**: media size, margins and
@@ -49,7 +49,7 @@ Sends the label to a printer.
 - Batches: **Cancel remaining** stops before the next label; labels already
   sent to the printer cannot be recalled.
 
-### Data
+### Data source
 **Batch-print labels from a list**, like mail merge in Word.
 
 1. Load data: **Excel** (`.xlsx`), **CSV**, **TSV**, **JSON**; a read-only
@@ -77,7 +77,7 @@ it on only when a system needs it (see section 11).
   chosen template, then moved to `processed/` (failures go to `error/`). Each
   file prints once. Example: the warehouse drops its receiving list into a
   shared folder and the labels come out.
-- **SQL poll**: uses a SQL Server connection saved in **Data** and runs the
+- **SQL poll**: uses a SQL Server connection saved in **Data source** and runs the
   query every X seconds. The first run prints everything; later runs print
   **only new rows**. Example: a new order in the database prints its shipping
   label.
@@ -114,7 +114,7 @@ unused printers can be deleted and restored later.
 - **Test connection** checks that a network printer answers.
 
 **Everyday flow:** set up the printer once in ⚙ → Printers → design the label → for many
-labels load Excel in **Data** and bind `{{column}}` → **Preview** → **Print**.
+labels load Excel in **Data source** and bind `{{column}}` → **Preview** → **Print**.
 **Automations** are for labels that should print with nobody clicking.
 
 ## 1. Start a label
@@ -182,7 +182,7 @@ in **Label properties** on the left.
 
 ## 5. Data fields and databases
 
-Open **Data** to load records. Bartender Lite is not tied to a particular database or
+Open **Data source** to load records. Bartender Lite is not tied to a particular database or
 industry; any table with columns works:
 
 - CSV, TSV, JSON and Excel (`.xlsx` / `.xlsm`).
@@ -203,7 +203,7 @@ Notes: {{notes}}
 ```
 
 In a table cell, type `{{column}}` or focus the cell and use the **Field**
-menu. The **Data** table selects which record is shown in the canvas and
+menu. The **Data source** table selects which record is shown in the canvas and
 preview. The active dataset is cleared when you create a new label or open
 another template, so previews and print scopes always match the current work.
 
@@ -247,7 +247,7 @@ Common settings:
 
 **SQL poll**:
 
-- Uses a saved SQL Server connection from **Data**; passwords remain encrypted.
+- Uses a saved SQL Server connection from **Data source**; passwords remain encrypted.
 - The first run prints all rows returned by the query.
 - Later runs print only rows not seen before.
 - Row identity is a SHA-256 of the row JSON; use `ORDER BY` and a stable key
@@ -290,7 +290,7 @@ extra formats only when needed.
 
 When you switch symbology, Bartender Lite validates the current data. If it is not valid
 for the new format, a valid sample is inserted automatically and a note is
-shown under **Data**. You can then replace it with your own value. The inline
+shown under **Data source**. You can then replace it with your own value. The inline
 red message explains the rule when data is invalid; the status-bar validation
 panel also reports barcode errors.
 

@@ -12,6 +12,7 @@ export const ZH: Record<string, string> = {
   Export: '导出',
   Preview: '预览',
   Print: '打印',
+  'Data source': '数据源',
   Data: '数据',
   Automations: '自动化',
   'Main toolbar': '主工具栏',
