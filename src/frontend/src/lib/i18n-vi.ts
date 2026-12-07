@@ -602,6 +602,7 @@ export const VI: Record<string, string> = {
   Content: 'Nội dung',
   'Edit rich text…': 'Sửa văn bản định dạng…',
   'Max lines': 'Số dòng tối đa',
+  'Max lines (empty = no limit)': 'Số dòng tối đa (trống = không giới hạn)',
   'No limit': 'Không giới hạn',
   'Most lines shown; extra text is cut and ends with … (0 or empty = no limit)':
     'Số dòng tối đa hiển thị; chữ thừa bị cắt và kết thúc bằng … (0 hoặc trống = không giới hạn)',

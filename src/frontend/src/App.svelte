@@ -60,6 +60,7 @@
     Server,
     Settings,
     Languages,
+    WrapText,
     Sun,
     Moon,
     Monitor,
@@ -1626,7 +1627,7 @@
           w: 50,
           h: 18,
           name: 'Barcode',
-          barcode: { symbology: 'code128', data: '000123', showText: true },
+          barcode: { symbology: 'code128', data: '0123456789', showText: true },
           style: { color: '#000000' },
         }
         break
@@ -1741,7 +1742,7 @@
       h: 30,
       rotation: 0,
       z: nextZ(),
-      barcode: { symbology: 'qr', data: 'https://bartenderlite.local/o/000123', errorCorrection: 'M' },
+      barcode: { symbology: 'qr', data: 'test 0123456789', errorCorrection: 'M' },
       style: { color: '#000000' },
     }
     template.elements.push(el)
@@ -3492,6 +3493,23 @@
             <Superscript size={15} />
           </button>
           {/if}
+          <label class="tb-inline" title="Max lines (empty = no limit)">
+            <WrapText size={13} />
+            <input
+              class="tb-number"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="∞"
+              value={selectedElement.maxLines || ''}
+              oninput={(e) => {
+                const n = Math.max(0, Math.floor(Number(e.currentTarget.value) || 0))
+                if (n > 0) selectedElement!.maxLines = n
+                else delete selectedElement!.maxLines
+                markDirty()
+              }}
+            />
+          </label>
           <div class="tb-sep"></div>
         {/if}
 
