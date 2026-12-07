@@ -85,7 +85,7 @@
     ZoomIn,
     ZoomOut,
     Shapes,
-    MousePointerClick,
+    Tag,
   } from '@lucide/svelte'
   import Quill from 'quill'
   import 'quill/dist/quill.snow.css'
@@ -3780,28 +3780,21 @@
         </div>
 
         <div class="panel-head context-head">
-          <MousePointerClick size={14} />
-          Context
+          <Tag size={14} />
+          Label properties
         </div>
-        <div class="context-body">
-          {#if selectedElement}
-            <div class="context-title">
-              <span class="context-type">{typeLabel(selectedElement.type)}</span>
-              <strong>{selectedElement.name || selectedElement.id}</strong>
-            </div>
-            <div class="context-actions">
-              <button class="mini-action" title="Move backward" onclick={() => moveLayer(-1)}><ArrowDown size={14} /></button>
-              <button class="mini-action" title="Move forward" onclick={() => moveLayer(1)}><ArrowUp size={14} /></button>
-              <button class="mini-action" title={selectedElement.hidden ? 'Show' : 'Hide'} onclick={() => toggleHidden(selectedElement!)}>
-                {#if selectedElement.hidden}<EyeOff size={14} />{:else}<Eye size={14} />{/if}
-              </button>
-              <button class="mini-action" title={selectedElement.locked ? 'Unlock' : 'Lock'} onclick={() => toggleLocked(selectedElement!)}>
-                {#if selectedElement.locked}<Lock size={14} />{:else}<Unlock size={14} />{/if}
-              </button>
-              <button class="mini-action danger" title="Delete" onclick={deleteSelected}><Trash2 size={14} /></button>
-            </div>
-          {:else}
-            <p class="hint">Select an object to see its context here. Full properties live in the right dock.</p>
+        <div class="label-props">
+          {#if template}
+            <Inspector
+              {template}
+              selectedId={null}
+              {fonts}
+              part="label"
+              showHead={false}
+              onselect={selectElement}
+              onchange={markDirty}
+              ondocumentinfo={openDocumentInfo}
+            />
           {/if}
         </div>
       </aside>
@@ -3857,6 +3850,7 @@
               {template}
               {selectedId}
               {fonts}
+              part="element"
               group={selectedGroup}
               columns={dataset?.columns ?? []}
               onselect={selectElement}
@@ -6128,34 +6122,10 @@
   .tool :global(svg) {
     opacity: 0.9;
   }
-  .context-body {
-    overflow: auto;
-    padding: 10px;
-    min-height: 0;
+  .label-props {
     flex: 1 1 auto;
-  }
-  .context-title {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-bottom: 9px;
-  }
-  .context-title strong {
-    font-size: 12.5px;
+    min-height: 0;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .context-type {
-    color: var(--text-muted);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .context-actions {
-    display: flex;
-    gap: 3px;
-    margin-top: 8px;
   }
   .mini-action {
     width: 28px;

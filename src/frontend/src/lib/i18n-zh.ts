@@ -147,6 +147,7 @@ export const ZH: Record<string, string> = {
   Line: '直线',
   Context: '上下文',
   Layer: '图层',
+  'Label properties': '标签属性',
   'Select an object to see its context here. Full properties live in the right dock.':
     '选择一个对象以在此查看其上下文。完整属性位于右侧面板。',
   'Insert image (PNG, JPEG, GIF, SVG)': '插入图片 (PNG, JPEG, GIF, SVG)',

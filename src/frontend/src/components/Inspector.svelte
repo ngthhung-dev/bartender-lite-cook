@@ -23,6 +23,10 @@
     ontableedit?: (id: string) => void
     ontextedit?: (id: string) => void
     ondocumentinfo?: () => void
+    /** Which part to show: label & layout settings, the selected object, or both. */
+    part?: 'all' | 'label' | 'element'
+    /** Show the "Properties" header (off when the host panel has its own). */
+    showHead?: boolean
   }
 
   let {
@@ -38,6 +42,8 @@
     ontableedit,
     ontextedit,
     ondocumentinfo,
+    part = 'all',
+    showHead = true,
   }: Props = $props()
 
   let selected = $derived(template.elements.find((e) => e.id === selectedId) ?? null)
@@ -288,11 +294,14 @@
 </script>
 
 <aside class="inspector">
-  <div class="panel-head">
-    <SlidersHorizontal size={14} />
-    Properties
-  </div>
+  {#if showHead}
+    <div class="panel-head">
+      <SlidersHorizontal size={14} />
+      Properties
+    </div>
+  {/if}
   <div class="panel-scroll">
+    {#if part !== 'element'}
     <section class="section">
       <div class="section-head">
         <h3>Label</h3>
@@ -493,8 +502,11 @@
         />
       </label>
     </section>
+    {/if}
 
-    {#if selected}
+    {#if part === 'label'}
+      <!-- Label settings only. -->
+    {:else if selected}
       <section class="section">
         <div class="section-head">
           <h3>{selected.type === 'barcode' ? 'Barcode' : selected.type === 'text' ? 'Text' : selected.type === 'richtext' ? 'Rich text' : selected.type === 'image' ? 'Image' : 'Shape'}</h3>
