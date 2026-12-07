@@ -47,7 +47,7 @@ func main() {
 			app,
 		},
 		Windows: &windows.Options{
-			Theme: windows.Light,
+			Theme: windows.SystemDefault,
 		},
 		Linux: &linux.Options{
 			ProgramName:      "bartender-lite",

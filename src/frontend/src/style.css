@@ -1,6 +1,7 @@
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
 @import "./design/tokens.css";
+@import "./design/dark.css";
 
 * {
   box-sizing: border-box;

@@ -432,6 +432,8 @@ export const VI: Record<string, string> = {
   Language: 'Ngôn ngữ',
   Theme: 'Giao diện',
   Light: 'Sáng',
+  Dark: 'Tối',
+  System: 'Theo hệ thống',
 
   // Printer settings
   'Save network, protocol and quality overrides per printer.': 'Lưu mạng, giao thức và chất lượng in riêng cho từng máy in.',
@@ -693,6 +695,7 @@ export const VI_PATTERNS: [string, string][] = [
   ['Data: {0} · {1}/{2}', 'Dữ liệu: {0} · {1}/{2}'],
   ['{0} issue{1}', '{0} lỗi'],
   ['Version {0}', 'Phiên bản {0}'],
+  ['Theme: {0}', 'Giao diện: {0}'],
   ['Ready · {0} ms render', 'Sẵn sàng · vẽ {0} ms'],
   ['Saved · version {0}', 'Đã lưu · phiên bản {0}'],
   ['Saved as · {0}', 'Đã lưu thành · {0}'],

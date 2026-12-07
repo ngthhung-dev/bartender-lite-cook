@@ -40,6 +40,7 @@ export interface AppApi {
   RenderPagePreviewAt(template: Template, data: Record<string, unknown> | null, index: number): Promise<PagePreview>
   SetWindowTitle(name: string): Promise<void>
   SetUILanguage(lang: string): Promise<void>
+  SetTheme(mode: string): Promise<void>
   SetDirty(dirty: boolean): Promise<void>
   ConfirmClose(): Promise<void>
   GetPrinterProfiles(): Promise<PrinterProfile[]>
@@ -232,6 +233,9 @@ const mockApi: AppApi = {
       columns: template.layout?.columns || 1,
       rows: template.layout?.rows || 1,
     }
+  },
+  async SetTheme() {
+    // Browser preview has no native window frame.
   },
   async SetUILanguage() {
     // Browser preview has no native dialogs to translate.

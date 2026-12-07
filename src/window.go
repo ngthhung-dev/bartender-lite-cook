@@ -68,3 +68,19 @@ func clampInt(v, lo, hi int) int {
 	}
 	return v
 }
+
+// SetTheme matches the native window frame to the app theme
+// ("light", "dark" or "system").
+func (a *App) SetTheme(mode string) {
+	if a.ctx == nil {
+		return
+	}
+	switch mode {
+	case "dark":
+		wailsruntime.WindowSetDarkTheme(a.ctx)
+	case "light":
+		wailsruntime.WindowSetLightTheme(a.ctx)
+	default:
+		wailsruntime.WindowSetSystemDefaultTheme(a.ctx)
+	}
+}

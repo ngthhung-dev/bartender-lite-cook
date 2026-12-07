@@ -5,6 +5,8 @@
   import type { LabelElement, Template } from '../lib/types'
 
   interface Props {
+    /** Resolved UI theme; the rulers and paper frame follow it. */
+    theme?: 'light' | 'dark'
     template: Template
     selectedId: string | null
     selectedIds?: string[]
@@ -24,6 +26,7 @@
   }
 
   let {
+    theme = 'light',
     template,
     selectedId,
     selectedIds = [],
@@ -76,6 +79,12 @@
     const margin = 56
     const base = Math.max(0.2, Math.min((w - margin * 2) / labelWidth(), (h - margin * 2) / labelHeight(), 1.6))
     return base * Math.max(0.5, Math.min(zoom, 3))
+  }
+
+  // Reads a theme colour from the CSS variables (light or dark set).
+  function themeColor(name: string, fallback: string) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    return v || fallback
   }
 
   function layout() {
@@ -157,8 +166,10 @@
     const height = stage.height()
     const pxPerMM = BASE_PX_PER_MM * scale
     const step = [10, 20, 50, 100].find((candidate) => candidate * pxPerMM >= 36) ?? 100
-    const tickColor = tokens.ruler.tick
-    const textColor = tokens.ruler.text
+    const tickColor = themeColor('--ruler-tick', tokens.ruler.tick)
+    const textColor = themeColor('--ruler-text', tokens.ruler.text)
+    const rulerBg = themeColor('--ruler-bg', tokens.ruler.bg)
+    const rulerBorder = themeColor('--border-default', tokens.border.default)
     const font = 'Segoe UI, Inter, sans-serif'
 
     const bgTop = new Konva.Rect({
@@ -166,8 +177,8 @@
       y: 0,
       width,
       height: size,
-      fill: tokens.ruler.bg,
-      stroke: tokens.border.default,
+      fill: rulerBg,
+      stroke: rulerBorder,
       strokeWidth: 1,
       listening: false,
     })
@@ -176,8 +187,8 @@
       y: 0,
       width: size,
       height,
-      fill: tokens.ruler.bg,
-      stroke: tokens.border.default,
+      fill: rulerBg,
+      stroke: rulerBorder,
       strokeWidth: 1,
       listening: false,
     })
@@ -186,8 +197,8 @@
       y: 0,
       width: size,
       height: size,
-      fill: tokens.ruler.bg,
-      stroke: tokens.border.default,
+      fill: rulerBg,
+      stroke: rulerBorder,
       strokeWidth: 1,
       listening: false,
     })
@@ -292,6 +303,7 @@
     if (!paper) return
     paper.width(labelWidth())
     paper.height(labelHeight())
+    paper.stroke(themeColor('--border-strong', tokens.border.strong))
     if (previewNode) {
       previewNode.width(labelWidth())
       previewNode.height(labelHeight())
@@ -1053,6 +1065,7 @@
 
   $effect(() => {
     // Track props used by the scene.
+    theme
     revision
     selectedId
     selectedIds

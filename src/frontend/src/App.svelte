@@ -60,6 +60,9 @@
     Server,
     Settings,
     Languages,
+    Sun,
+    Moon,
+    Monitor,
     SlidersHorizontal,
     Square,
     SquareRoundCorner,
@@ -87,6 +90,7 @@
   import helpMarkdown from './lib/help.md?raw'
   import helpMarkdownVi from './lib/help.vi.md?raw'
   import { initLang, lang, setLang, startDomTranslation, t } from './lib/i18n'
+  import { nextThemeMode, setThemeMode, theme, themeMode, type ThemeMode } from './lib/theme'
   import DesignerCanvas from './components/DesignerCanvas.svelte'
   import Inspector from './components/Inspector.svelte'
   import { api, isWails } from './lib/api'
@@ -354,6 +358,12 @@
   $effect(() => {
     void api.SetUILanguage($lang)
   })
+
+  $effect(() => {
+    void api.SetTheme($themeMode)
+  })
+
+  const themeLabels: Record<ThemeMode, string> = { light: 'Light', dark: 'Dark', system: 'System' }
 
   function hasUnsavedChanges() {
     return dirty || (historyIndex >= 0 && historyIndex !== savedHistoryIndex && history.length > 1)
@@ -3212,6 +3222,19 @@
           <Languages size={16} />
           <span data-no-i18n>{$lang === 'vi' ? 'VI' : 'EN'}</span>
         </button>
+        <button
+          class="tb-btn icon-only"
+          title={`Theme: ${themeLabels[$themeMode]}`}
+          onclick={() => setThemeMode(nextThemeMode($themeMode))}
+        >
+          {#if $themeMode === 'dark'}
+            <Moon size={16} />
+          {:else if $themeMode === 'system'}
+            <Monitor size={16} />
+          {:else}
+            <Sun size={16} />
+          {/if}
+        </button>
         <button class="tb-btn icon-only" title="App settings" onclick={openSettings}>
           <Settings size={16} />
         </button>
@@ -3728,6 +3751,7 @@
     <main class="canvas-panel">
       {#if template}
         <DesignerCanvas
+          theme={$theme}
           {template}
           {selectedId}
           selectedIds={highlightedIds}
@@ -4929,7 +4953,18 @@
                 <option value="en">English</option>
               </select>
             </div>
-            <div class="settings-row"><span>Theme</span><strong>Light</strong></div>
+            <div class="settings-row">
+              <span>Theme</span>
+              <select
+                class="select settings-lang"
+                value={$themeMode}
+                onchange={(e) => setThemeMode(e.currentTarget.value as ThemeMode)}
+              >
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="system">System</option>
+              </select>
+            </div>
           </section>
         </div>
         <footer class="modal-foot">
@@ -6081,7 +6116,7 @@
     padding: 0 9px;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.92);
+    background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
     color: var(--text-secondary);
     font-size: 11px;
     box-shadow: var(--shadow-sm);
@@ -6293,7 +6328,7 @@
     cursor: pointer;
   }
   .mini-btn:hover {
-    background: rgba(0, 0, 0, 0.06);
+    background: var(--bg-hover);
   }
 
   .hint {
@@ -7365,7 +7400,7 @@
     padding: 9px 12px;
     border: 1px solid color-mix(in srgb, var(--danger-base) 35%, var(--border-default));
     border-radius: var(--radius-lg);
-    background: #fff;
+    background: var(--bg-panel);
     color: var(--text-primary);
     box-shadow: var(--shadow-lg);
     font-size: var(--font-size-small);
