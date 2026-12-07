@@ -399,29 +399,29 @@
           <input class="input" type="number" step="0.1" value={layout.margin.top} oninput={(e) => setMargin('top', Number(e.currentTarget.value))} />
         </label>
         <label class="field">
-          <span>Right</span>
-          <input class="input" type="number" step="0.1" value={layout.margin.right} oninput={(e) => setMargin('right', Number(e.currentTarget.value))} />
+          <span>Bottom</span>
+          <input class="input" type="number" step="0.1" value={layout.margin.bottom} oninput={(e) => setMargin('bottom', Number(e.currentTarget.value))} />
         </label>
       </div>
       <div class="field-row">
         <label class="field">
-          <span>Bottom</span>
-          <input class="input" type="number" step="0.1" value={layout.margin.bottom} oninput={(e) => setMargin('bottom', Number(e.currentTarget.value))} />
-        </label>
-        <label class="field">
           <span>Left</span>
           <input class="input" type="number" step="0.1" value={layout.margin.left} oninput={(e) => setMargin('left', Number(e.currentTarget.value))} />
+        </label>
+        <label class="field">
+          <span>Right</span>
+          <input class="input" type="number" step="0.1" value={layout.margin.right} oninput={(e) => setMargin('right', Number(e.currentTarget.value))} />
         </label>
       </div>
 
       <div class="field-row">
         <label class="field">
-          <span>Columns</span>
-          <input class="input" type="number" min="1" step="1" value={layout.columns} oninput={(e) => setLayoutNumber('columns', Math.max(1, Number(e.currentTarget.value)))} />
-        </label>
-        <label class="field">
           <span>Rows</span>
           <input class="input" type="number" min="1" step="1" value={layout.rows} oninput={(e) => setLayoutNumber('rows', Math.max(1, Number(e.currentTarget.value)))} />
+        </label>
+        <label class="field">
+          <span>Columns</span>
+          <input class="input" type="number" min="1" step="1" value={layout.columns} oninput={(e) => setLayoutNumber('columns', Math.max(1, Number(e.currentTarget.value)))} />
         </label>
       </div>
       <div class="field-row">
