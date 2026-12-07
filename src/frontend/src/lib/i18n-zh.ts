@@ -149,6 +149,7 @@ export const ZH: Record<string, string> = {
   Layer: '图层',
   'Label properties': '标签属性',
   'Object properties': '对象属性',
+  'Object preview': '对象预览',
   'Drag to resize · double-click to reset': '拖动调整宽度 · 双击恢复默认',
   'Select an object to see its context here. Full properties live in the right dock.':
     '选择一个对象以在此查看其上下文。完整属性位于右侧面板。',

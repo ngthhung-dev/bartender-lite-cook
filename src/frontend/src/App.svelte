@@ -1196,6 +1196,51 @@
     }
   }
 
+  // Live preview of the object in the properties popup: the object alone on a
+  // scratch label just big enough for it (rotation included), drawn by the
+  // same renderer as printing, with the current data record.
+  let propsPreview = $state<{ url: string; wMm: number; hMm: number } | null>(null)
+  let propsPreviewError = $state('')
+  let propsPreviewSeq = 0
+  $effect(() => {
+    const el = propsElement ? ($state.snapshot(propsElement) as LabelElement) : null
+    const base = template
+    const data = currentData
+    const index = dataRowIndex
+    if (!el || !base) {
+      propsPreview = null
+      return
+    }
+    const seq = ++propsPreviewSeq
+    const timer = setTimeout(async () => {
+      const pad = 1
+      const rad = ((el.rotation ?? 0) * Math.PI) / 180
+      const bw = Math.abs(el.w * Math.cos(rad)) + Math.abs(el.h * Math.sin(rad))
+      const bh = Math.abs(el.w * Math.sin(rad)) + Math.abs(el.h * Math.cos(rad))
+      const wMm = Math.max(2, bw + pad * 2)
+      const hMm = Math.max(2, bh + pad * 2)
+      const scratch = {
+        ...($state.snapshot(base) as Template),
+        size: { widthMm: wMm, heightMm: hMm },
+        // Enough pixels for a sharp, large view of small objects.
+        dpi: Math.round(Math.min(1200, Math.max(base.dpi || 203, 640 / (Math.max(wMm, hMm) / 25.4)))),
+        layout: undefined,
+        groups: [],
+        elements: [{ ...el, x: (wMm - el.w) / 2, y: (hMm - el.h) / 2, hidden: false, groupId: undefined }],
+      } as Template
+      try {
+        const out = await api.RenderPreviewAt(scratch, data, index)
+        if (seq !== propsPreviewSeq) return
+        propsPreview = { url: out.dataUrl, wMm, hMm }
+        propsPreviewError = ''
+      } catch (err) {
+        if (seq !== propsPreviewSeq) return
+        propsPreviewError = String(err)
+      }
+    }, 120)
+    return () => clearTimeout(timer)
+  })
+
   function openElementProps(id: string) {
     selectElement(id)
     propsOpenId = id
@@ -4907,6 +4952,20 @@
           </div>
           <button class="modal-close" title="Close" onclick={closeElementProps}>×</button>
         </header>
+        <div class="props-preview" aria-label="Object preview">
+          {#if propsPreview}
+            <img
+              src={propsPreview.url}
+              alt="Object preview"
+              style="aspect-ratio: {propsPreview.wMm} / {propsPreview.hMm}"
+            />
+          {:else if !propsPreviewError}
+            <span class="props-preview-note">Rendering…</span>
+          {/if}
+          {#if propsPreviewError}
+            <span class="props-preview-note error" data-no-i18n>{propsPreviewError}</span>
+          {/if}
+        </div>
         <div class="props-body">
           <Inspector
             {template}
@@ -6231,12 +6290,17 @@
   .context-head {
     border-top: 1px solid var(--border-default);
   }
+  /* The left dock is split in two equal halves: Objects above, Label
+     properties below; each scrolls on its own. */
   .toolbox {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-content: start;
     gap: 5px;
     padding: 7px;
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
   }
   .toolbox-title {
     grid-column: 1 / -1;
@@ -6276,7 +6340,7 @@
     opacity: 0.9;
   }
   .label-props {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
   }
@@ -6347,9 +6411,46 @@
   .modal.props-modal {
     width: 460px;
   }
+  .props-preview {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 170px;
+    flex: 0 0 auto;
+    padding: 12px;
+    border-top: 1px solid var(--border-default);
+    /* Checkerboard so white parts of the object stay visible. */
+    background-color: var(--bg-subtle);
+    background-image:
+      linear-gradient(45deg, var(--bg-hover) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--bg-hover) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--bg-hover) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--bg-hover) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .props-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--border-default), var(--shadow-md);
+  }
+  .props-preview-note {
+    color: var(--text-muted);
+    font-size: 11.5px;
+  }
+  .props-preview-note.error {
+    color: var(--danger-base, #d33);
+    text-align: center;
+  }
   .props-body {
     display: flex;
-    height: min(70vh, 640px);
+    height: min(56vh, 520px);
     min-height: 0;
     border-top: 1px solid var(--border-default);
     border-bottom: 1px solid var(--border-default);

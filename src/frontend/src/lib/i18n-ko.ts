@@ -149,6 +149,7 @@ export const KO: Record<string, string> = {
   Layer: '레이어',
   'Label properties': '라벨 속성',
   'Object properties': '개체 속성',
+  'Object preview': '개체 미리 보기',
   'Drag to resize · double-click to reset': '드래그하여 너비 조절 · 더블클릭하면 기본값',
   'Select an object to see its context here. Full properties live in the right dock.':
     '개체를 선택하면 여기에 컨텍스트가 표시됩니다. 전체 속성은 오른쪽 패널에 있습니다.',

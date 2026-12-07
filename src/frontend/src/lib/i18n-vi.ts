@@ -151,6 +151,7 @@ export const VI: Record<string, string> = {
   Layer: 'Lớp',
   'Label properties': 'Thuộc tính nhãn',
   'Object properties': 'Thuộc tính đối tượng',
+  'Object preview': 'Xem trước đối tượng',
   'Drag to resize · double-click to reset': 'Kéo để đổi độ rộng · nhấp đúp để về mặc định',
   'Select an object to see its context here. Full properties live in the right dock.':
     'Chọn một đối tượng để xem ngữ cảnh ở đây. Thuộc tính đầy đủ nằm ở bảng bên phải.',
