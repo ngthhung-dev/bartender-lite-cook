@@ -94,6 +94,7 @@
   import helpMarkdown from './lib/help.md?raw'
   import helpMarkdownVi from './lib/help.vi.md?raw'
   import helpMarkdownZh from './lib/help.zh.md?raw'
+  import appIconUrl from './assets/app-icon.svg'
   import helpMarkdownKo from './lib/help.ko.md?raw'
   import { initLang, lang, LANGS, setLang, startDomTranslation, t, type Lang } from './lib/i18n'
   import { nextThemeMode, setThemeMode, theme, themeMode, type ThemeMode } from './lib/theme'
@@ -466,6 +467,43 @@
     void api.SetWindowTitle(t(template.name) + (dirty ? ' *' : ''))
   })
 
+  // ---- Own title bar (frameless window) ----
+  type WinRuntime = {
+    WindowMinimise?: () => void
+    WindowToggleMaximise?: () => void
+    WindowIsMaximised?: () => Promise<boolean>
+  }
+  const winRuntime = () => (window as unknown as { runtime?: WinRuntime }).runtime
+  let winMaximised = $state(false)
+  let windowTitle = $derived.by(() => {
+    void $lang
+    const name = template?.name?.trim() ? t(template.name) : t('Untitled')
+    return `${name}${dirty ? ' *' : ''} | ${appInfo?.product ?? 'Bartender Lite by ngthhung'}`
+  })
+
+  async function refreshMaximised() {
+    try {
+      winMaximised = (await winRuntime()?.WindowIsMaximised?.()) ?? false
+    } catch {
+      winMaximised = false
+    }
+  }
+
+  function toggleMaximise() {
+    winRuntime()?.WindowToggleMaximise?.()
+    setTimeout(() => void refreshMaximised(), 120)
+  }
+
+  // Windows may already treat the drag area as a caption and maximise on
+  // double-click; only toggle when it did not.
+  async function titleBarDoubleClick(event: MouseEvent) {
+    if ((event.target as HTMLElement).closest('button')) return
+    const before = winMaximised
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await refreshMaximised()
+    if (winMaximised === before) toggleMaximise()
+  }
+
   $effect(() => {
     void api.SetUILanguage($lang)
   })
@@ -539,6 +577,8 @@
 
   onMount(async () => {
     startDomTranslation()
+    void refreshMaximised()
+    window.addEventListener('resize', () => void refreshMaximised())
     const runtime = (window as unknown as {
       runtime?: { EventsOn?: (event: string, cb: (data: unknown) => void) => void }
     }).runtime
@@ -1035,6 +1075,45 @@
     printerTestResult = ''
     printerDeleteArmed = null
     await refreshDeletedPrinterCount()
+  }
+
+  // Drag to reorder the printer list in Printer settings.
+  let printerDragId = $state<string | null>(null)
+  let printerDropTarget = $state<{ id: string; after: boolean } | null>(null)
+
+  function printerDragOver(e: DragEvent, id: string) {
+    if (!printerDragId) return
+    e.preventDefault()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    printerDropTarget = id === printerDragId ? null : { id, after: e.clientY > box.top + box.height / 2 }
+  }
+
+  function endPrinterDrag() {
+    printerDragId = null
+    printerDropTarget = null
+  }
+
+  async function dropPrinter(e: DragEvent) {
+    e.preventDefault()
+    const dragId = printerDragId
+    const target = printerDropTarget
+    endPrinterDrag()
+    if (!dragId || !target || target.id === dragId) return
+    const moved = printers.find((p) => p.id === dragId)
+    if (!moved) return
+    const rest = printers.filter((p) => p.id !== dragId)
+    const at = rest.findIndex((p) => p.id === target.id)
+    if (at < 0) return
+    rest.splice(target.after ? at + 1 : at, 0, moved)
+    const before = printers
+    printers = rest
+    try {
+      printers = await api.SetPrinterOrder(rest.map((p) => p.id))
+    } catch (err) {
+      printers = before
+      printerSettingsError = String(err)
+    }
   }
 
   async function deletePrinterDraft() {
@@ -3349,6 +3428,60 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="app">
+  <!-- The app's own title bar (the window is frameless): drag to move,
+       double-click to maximise, theme and language next to the window buttons. -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <header class="titlebar" style="--wails-draggable: drag" ondblclick={titleBarDoubleClick}>
+    <img class="titlebar-icon" src={appIconUrl} alt="" />
+    <span class="titlebar-title" data-no-i18n>{windowTitle}</span>
+    <div class="titlebar-tools" style="--wails-draggable: no-drag">
+      <button
+        class="tb-btn icon-only title-btn"
+        title={`Theme: ${themeLabels[$themeMode]}`}
+        onclick={() => setThemeMode(nextThemeMode($themeMode))}
+      >
+        {#if $themeMode === 'dark'}
+          <Moon size={16} />
+        {:else if $themeMode === 'system'}
+          <Monitor size={16} />
+        {:else}
+          <Sun size={16} />
+        {/if}
+      </button>
+      <button
+        class="tb-btn lang-btn title-btn"
+        bind:this={langButton}
+        title="Language / Ngôn ngữ"
+        aria-expanded={langMenuOpen}
+        onclick={toggleLangMenu}
+      >
+        <Languages size={16} />
+        <span data-no-i18n>{LANGS.find((l) => l.id === $lang)?.short ?? 'EN'}</span>
+        <ChevronDown size={13} />
+      </button>
+    </div>
+    <div class="win-controls" style="--wails-draggable: no-drag">
+      <button class="win-btn" title="Minimize" aria-label="Minimize" onclick={() => winRuntime()?.WindowMinimise?.()}>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" /></svg>
+      </button>
+      <button
+        class="win-btn"
+        title={winMaximised ? 'Restore' : 'Maximize'}
+        aria-label={winMaximised ? 'Restore' : 'Maximize'}
+        onclick={toggleMaximise}
+      >
+        {#if winMaximised}
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5V.5h7v7h-2M.5 2.5h7v7h-7z" /></svg>
+        {:else}
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 .5h9v9h-9z" /></svg>
+        {/if}
+      </button>
+      <button class="win-btn close" title="Close" aria-label="Close" onclick={() => void api.RequestClose()}>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 .5l9 9M9.5 .5l-9 9" /></svg>
+      </button>
+    </div>
+  </header>
+
   <div class="toolbar" role="toolbar" aria-label="Main toolbar">
     <div class="toolbar-row primary-row">
       <!-- File -->
@@ -3480,30 +3613,6 @@
           onclick={() => (rightDockOpen = !rightDockOpen)}
         >
           <PanelRight size={16} />
-        </button>
-        <button
-          class="tb-btn icon-only"
-          title={`Theme: ${themeLabels[$themeMode]}`}
-          onclick={() => setThemeMode(nextThemeMode($themeMode))}
-        >
-          {#if $themeMode === 'dark'}
-            <Moon size={16} />
-          {:else if $themeMode === 'system'}
-            <Monitor size={16} />
-          {:else}
-            <Sun size={16} />
-          {/if}
-        </button>
-        <button
-          class="tb-btn lang-btn"
-          bind:this={langButton}
-          title="Language / Ngôn ngữ"
-          aria-expanded={langMenuOpen}
-          onclick={toggleLangMenu}
-        >
-          <Languages size={16} />
-          <span data-no-i18n>{LANGS.find((l) => l.id === $lang)?.short ?? 'EN'}</span>
-          <ChevronDown size={13} />
         </button>
       </div>
 
@@ -5394,6 +5503,21 @@
                 <button
                   class="printer-row"
                   class:selected={printerDraft?.id === printer.id}
+                  class:dragging={printerDragId === printer.id}
+                  class:drop-before={printerDropTarget?.id === printer.id && !printerDropTarget.after}
+                  class:drop-after={printerDropTarget?.id === printer.id && printerDropTarget.after}
+                  title="Drag to change the order"
+                  draggable={printers.length > 1}
+                  ondragstart={(e) => {
+                    printerDragId = printer.id
+                    if (e.dataTransfer) {
+                      e.dataTransfer.effectAllowed = 'move'
+                      e.dataTransfer.setData('text/plain', printer.id)
+                    }
+                  }}
+                  ondragover={(e) => printerDragOver(e, printer.id)}
+                  ondrop={dropPrinter}
+                  ondragend={endPrinterDrag}
                   onclick={() => choosePrinterDraft(printer.id)}
                 >
                   <span class="printer-name">
@@ -6086,11 +6210,73 @@
 <style>
   .app {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) 26px;
+    grid-template-rows: 32px auto minmax(0, 1fr) 26px;
     height: 100%;
     min-width: 960px;
     background: var(--bg-app);
     color: var(--text-primary);
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding-left: 10px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-default);
+    user-select: none;
+  }
+  .titlebar-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+  }
+  .titlebar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .titlebar-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-right: 4px;
+  }
+  .titlebar-tools .tb-btn {
+    height: 26px;
+  }
+  .win-controls {
+    display: flex;
+    align-self: stretch;
+  }
+  .win-btn {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: default;
+  }
+  .win-btn svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+  .win-btn:hover {
+    background: var(--bg-hover);
+  }
+  .win-btn.close:hover {
+    background: #c42b1c;
+    color: #fff;
   }
 
   /* Narrow windows (small laptops): toolbar buttons show icons only. */
@@ -7488,6 +7674,18 @@
   }
   .printer-row:hover {
     background: var(--bg-hover);
+  }
+  .printer-row[draggable='true'] {
+    cursor: grab;
+  }
+  .printer-row.dragging {
+    opacity: 0.45;
+  }
+  .printer-row.drop-before {
+    box-shadow: 0 -2px 0 0 var(--accent-base);
+  }
+  .printer-row.drop-after {
+    box-shadow: 0 2px 0 0 var(--accent-base);
   }
   .printer-row.selected {
     border-color: var(--accent-base);

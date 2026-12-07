@@ -102,3 +102,64 @@ func (a *App) DeletedPrinterCount() int {
 	}
 	return n
 }
+
+// Printer order chosen by dragging in Printer settings (comma-separated ids).
+const printerOrderKey = "printer_order"
+
+// orderedProfiles sorts profiles by the saved order; printers missing from it
+// keep their built-in order after the ordered ones.
+func orderedProfiles(profiles []print.Profile, order []string) []print.Profile {
+	rank := map[string]int{}
+	for i, id := range order {
+		if _, seen := rank[id]; !seen {
+			rank[id] = i
+		}
+	}
+	out := append([]print.Profile(nil), profiles...)
+	sort.SliceStable(out, func(i, j int) bool {
+		ri, iok := rank[out[i].ID]
+		rj, jok := rank[out[j].ID]
+		switch {
+		case iok && jok:
+			return ri < rj
+		case iok != jok:
+			return iok
+		}
+		return false
+	})
+	return out
+}
+
+func (a *App) printerOrder() []string {
+	if a.store == nil {
+		return nil
+	}
+	value, err := a.store.GetSetting(printerOrderKey)
+	if err != nil || strings.TrimSpace(value) == "" {
+		return nil
+	}
+	var ids []string
+	for _, id := range strings.Split(value, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+// SetPrinterOrder saves the order of the printer list (ids, first to last)
+// and returns the list in that order.
+func (a *App) SetPrinterOrder(ids []string) ([]print.Profile, error) {
+	clean := make([]string, 0, len(ids))
+	for _, id := range ids {
+		if _, ok := print.FindProfile(id); ok {
+			clean = append(clean, id)
+		}
+	}
+	if a.store != nil {
+		if err := a.store.SetSetting(printerOrderKey, strings.Join(clean, ",")); err != nil {
+			return nil, err
+		}
+	}
+	return a.GetPrinterProfiles(), nil
+}

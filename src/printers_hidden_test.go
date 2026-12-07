@@ -24,3 +24,20 @@ func TestVisibleProfiles(t *testing.T) {
 		t.Fatal("visibleProfiles must not modify its input")
 	}
 }
+
+func TestOrderedProfiles(t *testing.T) {
+	all := print.DefaultProfiles()
+	if len(all) < 3 {
+		t.Skip("needs at least three built-in printers")
+	}
+	got := orderedProfiles(all, []string{all[2].ID, all[0].ID})
+	want := []string{all[2].ID, all[0].ID, all[1].ID}
+	for i, id := range want {
+		if got[i].ID != id {
+			t.Fatalf("position %d: got %q, want %q", i, got[i].ID, id)
+		}
+	}
+	if all[0].ID != print.DefaultProfiles()[0].ID {
+		t.Fatal("orderedProfiles must not modify its input")
+	}
+}

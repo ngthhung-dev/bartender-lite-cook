@@ -29,6 +29,9 @@ func main() {
 		MinWidth:    windowMinWidth,
 		MinHeight:   windowMinHeight,
 		StartHidden: true,
+		// The title bar is drawn by the app (TitleBar in App.svelte) so it can
+		// hold the theme and language buttons next to the window controls.
+		Frameless: true,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},

@@ -43,12 +43,14 @@ export interface AppApi {
   SetTheme(mode: string): Promise<void>
   SetDirty(dirty: boolean): Promise<void>
   ConfirmClose(): Promise<void>
+  RequestClose(): Promise<void>
   GetPrinterProfiles(): Promise<PrinterProfile[]>
   SavePrinterProfile(profile: PrinterProfile): Promise<PrinterProfile>
   ResetPrinterProfile(id: string): Promise<PrinterProfile>
   DeletePrinterProfile(id: string): Promise<PrinterProfile[]>
   RestorePrinterProfiles(): Promise<PrinterProfile[]>
   DeletedPrinterCount(): Promise<number>
+  SetPrinterOrder(ids: string[]): Promise<PrinterProfile[]>
   TestPrinterConnection(address: string): Promise<void>
   GetDefaultPrinter(): Promise<string>
   SetDefaultPrinter(id: string): Promise<void>
@@ -90,6 +92,20 @@ const sampleTemplate = sampleTemplateJson as unknown as Template
 
 // Printers deleted in the browser preview (memory only).
 const mockHiddenPrinters = new Set<string>()
+// Printer order chosen in the browser preview (memory only).
+let mockPrinterOrder: string[] = []
+
+function orderedBrowserPrinters(): PrinterProfile[] {
+  const rank = (id: string) => {
+    const i = mockPrinterOrder.indexOf(id)
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i
+  }
+  return browserPrinters()
+    .filter((p) => !mockHiddenPrinters.has(p.id))
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p.id) - rank(b.p.id) || a.i - b.i)
+    .map(({ p }) => p)
+}
 
 function browserPrinters(): PrinterProfile[] {
   return [
@@ -252,11 +268,14 @@ const mockApi: AppApi = {
   async SetDirty() {
     // Browser preview keeps dirty state locally.
   },
+  async RequestClose() {
+    // Browser preview has no window to close.
+  },
   async ConfirmClose() {
     // Browser preview has no native window.
   },
   async GetPrinterProfiles() {
-    return clone(browserPrinters())
+    return clone(orderedBrowserPrinters())
   },
   async SavePrinterProfile(profile: PrinterProfile) {
     return clone(profile)
@@ -279,6 +298,10 @@ const mockApi: AppApi = {
   },
   async DeletedPrinterCount() {
     return mockHiddenPrinters.size
+  },
+  async SetPrinterOrder(ids: string[]) {
+    mockPrinterOrder = [...ids]
+    return clone(orderedBrowserPrinters())
   },
   async TestPrinterConnection() {
     await new Promise((resolve) => setTimeout(resolve, 200))

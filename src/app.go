@@ -197,6 +197,15 @@ func (a *App) SetDirty(dirty bool) {
 	a.mu.Unlock()
 }
 
+// RequestClose is the close button of the app's own title bar: like the
+// native close button, it asks to save first when there are unsaved changes.
+func (a *App) RequestClose() {
+	if a.beforeClose(a.ctx) {
+		return
+	}
+	a.ConfirmClose()
+}
+
 // ConfirmClose allows the next close attempt and quits the app.
 func (a *App) ConfirmClose() {
 	a.mu.Lock()
@@ -1245,7 +1254,7 @@ func (a *App) GetPrinterProfiles() []print.Profile {
 	if a.store == nil {
 		return profiles
 	}
-	profiles = visibleProfiles(profiles, a.hiddenPrinters())
+	profiles = orderedProfiles(visibleProfiles(profiles, a.hiddenPrinters()), a.printerOrder())
 	overrides, err := a.store.ListPrinterSettings()
 	if err != nil {
 		return profiles
