@@ -2102,8 +2102,8 @@
             fontFamily: 'Noto Sans',
             fontSizePt: 10,
             color: '#111827',
-            align: 'left',
-            verticalAlign: 'top',
+            align: 'center',
+            verticalAlign: 'middle',
           },
         }
         break
@@ -2120,8 +2120,8 @@
             fontFamily: 'Noto Sans',
             fontSizePt: 10,
             color: '#111827',
-            align: 'left',
-            verticalAlign: 'top',
+            align: 'center',
+            verticalAlign: 'middle',
           },
         }
         break
