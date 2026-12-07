@@ -258,3 +258,39 @@ func TestBarcodeCaptionStaysInsideBox(t *testing.T) {
 		}
 	}
 }
+
+func TestBarcodeCaptionFixedRoomWithMaxLines(t *testing.T) {
+	// With Max lines set, every record reserves the same caption room, so the
+	// code keeps one size whether the data fills 1, 2 or 3 lines.
+	mk := func(data string, maxLines int) label.Element {
+		return label.Element{
+			ID: "q", Type: label.ElementBarcode, W: 30, H: 40, MaxLines: maxLines,
+			Barcode: &label.Barcode{Symbology: "qr", Data: data, ShowText: true},
+		}
+	}
+	short := "A1"
+	long := "Text 0123456789 a much longer value that wraps over several lines"
+	dc := gg.NewContext(300, 400)
+	_, _, hShort, err := captionLayout(dc, mk(short, 3), 300, 400, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	linesLong, _, hLong, err := captionLayout(dc, mk(long, 3), 300, 400, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hShort != hLong {
+		t.Fatalf("caption room differs: short %.1f px, long %.1f px", hShort, hLong)
+	}
+	if len(linesLong) < 2 {
+		t.Fatalf("long data should wrap, got %d line(s)", len(linesLong))
+	}
+	// Without Max lines only the lines in use are reserved.
+	_, _, hAuto, err := captionLayout(dc, mk(short, 0), 300, 400, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hAuto >= hShort {
+		t.Fatalf("no Max lines: one-line caption (%.1f px) should take less room than 3 reserved lines (%.1f px)", hAuto, hShort)
+	}
+}

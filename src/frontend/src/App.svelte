@@ -313,12 +313,40 @@
   let leftDockWidth = $state(clampDock(savedDocks.left ?? DOCK_DEFAULT))
   let rightDockWidth = $state(clampDock(savedDocks.right ?? DOCK_DEFAULT))
   let dockResizing = $state<'left' | 'right' | null>(null)
+  // Height split of the left dock: Objects share in % (Label properties get the rest).
+  const LEFT_SPLIT_DEFAULT = 40
+  let leftSplit = $state(Math.min(80, Math.max(20, Number((savedDocks as { leftSplit?: number }).leftSplit) || LEFT_SPLIT_DEFAULT)))
+  let leftSplitDragging = $state(false)
+  let leftRail: HTMLElement | undefined = $state()
+
+  function startLeftSplit(event: PointerEvent) {
+    if (!leftRail) return
+    event.preventDefault()
+    const handle = event.currentTarget as HTMLElement
+    handle.setPointerCapture(event.pointerId)
+    leftSplitDragging = true
+    const rect = leftRail.getBoundingClientRect()
+    const move = (e: PointerEvent) => {
+      const pct = ((e.clientY - rect.top) / rect.height) * 100
+      leftSplit = Math.round(Math.min(80, Math.max(20, pct)))
+    }
+    const end = () => {
+      leftSplitDragging = false
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', end)
+      handle.removeEventListener('pointercancel', end)
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', end)
+    handle.addEventListener('pointercancel', end)
+  }
   $effect(() => {
     const value = JSON.stringify({
       left: leftDockWidth,
       right: rightDockWidth,
       leftOpen: leftDockOpen,
       rightOpen: rightDockOpen,
+      leftSplit,
     })
     try {
       localStorage.setItem(DOCK_KEY, value)
@@ -3996,7 +4024,8 @@
       ></div>
     {/if}
     {#if leftDockOpen}
-      <aside class="left-rail">
+      <aside class="left-rail" bind:this={leftRail}>
+        <section class="left-sec" style="flex-grow: {leftSplit}">
         <div class="panel-head">
           <Shapes size={14} />
           Objects
@@ -4022,7 +4051,19 @@
           <button class="tool" onclick={() => addShape('arrowRight')}><ArrowRight size={17} /><span>Arrow</span></button>
           <button class="tool" onclick={() => addElement('line')}><Minus size={17} /><span>Line</span></button>
         </div>
+        </section>
 
+        <div
+          class="left-split-handle"
+          class:active={leftSplitDragging}
+          role="separator"
+          aria-orientation="horizontal"
+          title="Drag to resize · double-click to reset"
+          onpointerdown={startLeftSplit}
+          ondblclick={() => (leftSplit = LEFT_SPLIT_DEFAULT)}
+        ></div>
+
+        <section class="left-sec" style="flex-grow: {100 - leftSplit}">
         <div class="panel-head context-head">
           <Tag size={14} />
           Label properties
@@ -4041,6 +4082,7 @@
             />
           {/if}
         </div>
+        </section>
       </aside>
     {:else}
       <aside class="rail-collapsed" aria-label="Collapsed objects dock">
@@ -6400,8 +6442,27 @@
   .context-head {
     border-top: 1px solid var(--border-default);
   }
-  /* The left dock is split in two equal halves: Objects above, Label
-     properties below; each scrolls on its own. */
+  /* The left dock's two parts; flex-grow holds their height ratio. */
+  .left-sec {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 80px;
+  }
+  .left-split-handle {
+    position: relative;
+    z-index: 5;
+    flex: 0 0 6px;
+    margin: -3px 0;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  .left-split-handle:hover,
+  .left-split-handle.active {
+    background: color-mix(in srgb, var(--accent-base) 45%, transparent);
+  }
+  /* Objects (top) and Label properties (bottom) each scroll on their own. */
   .toolbox {
     display: grid;
     grid-template-columns: 1fr 1fr;

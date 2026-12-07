@@ -413,32 +413,9 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 	if err != nil {
 		return err
 	}
-	captionH := 0.0
-	captionSize := 0.0
-	var captionLines []string
-	if el.Barcode.ShowText {
-		captionSize = math.Min(3.6*pxPerMM, h*0.22)
-		if pt := el.Style.FontSizePt; pt > 0 {
-			// A chosen caption size (pt), kept below half the box so the
-			// bars stay visible.
-			captionSize = math.Min(pt/72*25.4*pxPerMM, h*0.45)
-		}
-		// Wrap the caption (breaking long codes/URLs between characters) and
-		// reserve room for every line, so it never spills out of the box.
-		// MaxLines caps the lines; at most 60% of the box goes to text, and
-		// cut text ends with "…".
-		face, err := captionFace(el, captionSize)
-		if err != nil {
-			return err
-		}
-		dc.SetFontFace(face)
-		lineH := captionSize * 1.35
-		limit := max(1, int(math.Floor(h*0.6/lineH)))
-		if el.MaxLines > 0 && el.MaxLines < limit {
-			limit = el.MaxLines
-		}
-		captionLines = limitLines(dc, wrapChars(dc, el.Barcode.Data, w), limit, w)
-		captionH = lineH * float64(len(captionLines))
+	captionLines, captionSize, captionH, err := captionLayout(dc, el, w, h, pxPerMM)
+	if err != nil {
+		return err
 	}
 	availH := h - captionH
 	if availH <= 0 {
@@ -484,6 +461,43 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 		}
 	}
 	return nil
+}
+
+// captionLayout lays out the text under a barcode: its wrapped lines, font
+// size (px) and the height reserved for it (px). Long codes/URLs break
+// between characters; at most 60% of the box goes to text and cut text ends
+// with "…", so the caption never spills out of the box.
+//
+// With Max lines set, the room for all Max lines is always reserved, even when
+// the data needs fewer: the code keeps the same size for every record and the
+// text starts on line 1 right under it, unused lines staying blank. Without
+// Max lines only the lines in use are reserved.
+func captionLayout(dc *gg.Context, el label.Element, w, h, pxPerMM float64) ([]string, float64, float64, error) {
+	if !el.Barcode.ShowText {
+		return nil, 0, 0, nil
+	}
+	size := math.Min(3.6*pxPerMM, h*0.22)
+	if pt := el.Style.FontSizePt; pt > 0 {
+		// A chosen caption size (pt), kept below half the box so the bars
+		// stay visible.
+		size = math.Min(pt/72*25.4*pxPerMM, h*0.45)
+	}
+	face, err := captionFace(el, size)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	dc.SetFontFace(face)
+	lineH := size * 1.35
+	limit := max(1, int(math.Floor(h*0.6/lineH)))
+	if el.MaxLines > 0 && el.MaxLines < limit {
+		limit = el.MaxLines
+	}
+	lines := limitLines(dc, wrapChars(dc, el.Barcode.Data, w), limit, w)
+	reserved := len(lines)
+	if el.MaxLines > 0 {
+		reserved = limit
+	}
+	return lines, size, lineH * float64(reserved), nil
 }
 
 // captionFace is the font of the text under a barcode: the element's font
