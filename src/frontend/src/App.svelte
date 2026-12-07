@@ -3999,7 +3999,7 @@
 
   <footer class="statusbar">
     <span class="status-item">{appInfo?.product ?? 'Bartender Lite by ngthhung'}</span>
-    <span class="status-sep"></span>
+    <span class="status-spacer"></span>
     <span class="status-item">{template ? `${template.size.widthMm} × ${template.size.heightMm} mm` : '—'}</span>
     <span class="status-item">{template?.dpi ?? '—'} dpi</span>
     {#if appInfo?.storage}<span class="status-item">{appInfo.storage}</span>{/if}
@@ -4011,7 +4011,7 @@
       <span class="status-sep"></span>
       <span class="status-item">Data: {dataset.name} · {dataRowIndex + 1}/{dataset.rows.length}</span>
     {/if}
-    <span class="status-spacer"></span>
+    <span class="status-sep"></span>
     {#if !isWails}<span class="status-item mock">Browser preview</span>{/if}
     {#if validationIssues.length > 0}
       <button
