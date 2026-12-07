@@ -2361,7 +2361,10 @@
 
   function iconFor(el: LabelElement) {
     if (el.type === 'text' || el.type === 'richtext') return Type
-    if (el.type === 'barcode') return Barcode
+    if (el.type === 'barcode') {
+      const sym = el.barcode?.symbology
+      return sym === 'qr' || sym === 'datamatrix' || sym === 'aztec' ? QrCode : Barcode
+    }
     if (el.type === 'image') return ImageIcon
     if (el.type === 'table') return TableIcon
     if (el.type === 'line') return Minus
