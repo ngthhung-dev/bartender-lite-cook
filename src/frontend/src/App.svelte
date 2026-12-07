@@ -4952,42 +4952,44 @@
           </div>
           <button class="modal-close" title="Close" onclick={closeElementProps}>×</button>
         </header>
-        <div class="props-preview" aria-label="Object preview">
-          {#if propsPreview}
-            <img
-              src={propsPreview.url}
-              alt="Object preview"
-              style="aspect-ratio: {propsPreview.wMm} / {propsPreview.hMm}"
+        <div class="props-split">
+          <div class="props-body">
+            <Inspector
+              {template}
+              selectedId={propsElement.id}
+              {fonts}
+              part="element"
+              showHead={false}
+              columns={dataset?.columns ?? []}
+              onselect={(id) => {
+                selectElement(id)
+                if (!id) closeElementProps()
+              }}
+              onchange={markDirty}
+              ontableedit={(id) => {
+                closeElementProps()
+                openTableEditor(id)
+              }}
+              ontextedit={(id) => {
+                closeElementProps()
+                openTextEditor(id)
+              }}
             />
-          {:else if !propsPreviewError}
-            <span class="props-preview-note">Rendering…</span>
-          {/if}
-          {#if propsPreviewError}
-            <span class="props-preview-note error" data-no-i18n>{propsPreviewError}</span>
-          {/if}
-        </div>
-        <div class="props-body">
-          <Inspector
-            {template}
-            selectedId={propsElement.id}
-            {fonts}
-            part="element"
-            showHead={false}
-            columns={dataset?.columns ?? []}
-            onselect={(id) => {
-              selectElement(id)
-              if (!id) closeElementProps()
-            }}
-            onchange={markDirty}
-            ontableedit={(id) => {
-              closeElementProps()
-              openTableEditor(id)
-            }}
-            ontextedit={(id) => {
-              closeElementProps()
-              openTextEditor(id)
-            }}
-          />
+          </div>
+          <div class="props-preview" aria-label="Object preview">
+            {#if propsPreview}
+              <img
+                src={propsPreview.url}
+                alt="Object preview"
+                style="aspect-ratio: {propsPreview.wMm} / {propsPreview.hMm}"
+              />
+            {:else if !propsPreviewError}
+              <span class="props-preview-note">Rendering…</span>
+            {/if}
+            {#if propsPreviewError}
+              <span class="props-preview-note error" data-no-i18n>{propsPreviewError}</span>
+            {/if}
+          </div>
         </div>
         <footer class="modal-foot">
           <button class="btn primary" onclick={closeElementProps}>Close</button>
@@ -6409,7 +6411,15 @@
     flex-direction: column;
   }
   .modal.props-modal {
-    width: 460px;
+    width: 860px;
+  }
+  /* Properties list on the left, live preview on the right. */
+  .props-split {
+    display: flex;
+    min-height: 0;
+    height: min(72vh, 640px);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
   }
   .props-preview {
     position: relative;
@@ -6418,10 +6428,10 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 170px;
-    flex: 0 0 auto;
-    padding: 12px;
-    border-top: 1px solid var(--border-default);
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 16px;
+    border-left: 1px solid var(--border-default);
     /* Checkerboard so white parts of the object stay visible. */
     background-color: var(--bg-subtle);
     background-image:
@@ -6450,10 +6460,8 @@
   }
   .props-body {
     display: flex;
-    height: min(56vh, 520px);
+    flex: 0 0 400px;
     min-height: 0;
-    border-top: 1px solid var(--border-default);
-    border-bottom: 1px solid var(--border-default);
   }
   .props-body :global(.inspector) {
     flex: 1;
