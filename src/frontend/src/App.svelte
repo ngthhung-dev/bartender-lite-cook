@@ -3721,6 +3721,30 @@
 
       <div class="tb-sep"></div>
 
+      <!-- View: show/hide side panels -->
+      <div class="tb-group">
+        <button
+          class:active={leftDockOpen}
+          class="tb-btn icon-only"
+          title="Toggle left panel"
+          aria-pressed={leftDockOpen}
+          onclick={() => (leftDockOpen = !leftDockOpen)}
+        >
+          <PanelLeft size={16} />
+        </button>
+        <button
+          class:active={rightDockOpen}
+          class="tb-btn icon-only"
+          title="Toggle right panel"
+          aria-pressed={rightDockOpen}
+          onclick={() => (rightDockOpen = !rightDockOpen)}
+        >
+          <PanelRight size={16} />
+        </button>
+      </div>
+
+      <div class="tb-sep"></div>
+
       <!-- Exchange with other formats -->
       <div class="tb-group">
         <button class="tb-btn" title="Import ZPL / EPL / TSPL printer code" onclick={openCodeImport}>
@@ -3775,30 +3799,6 @@
       </div>
 
       <div class="tb-spacer"></div>
-
-      <!-- View -->
-      <div class="tb-group">
-        <button
-          class:active={leftDockOpen}
-          class="tb-btn icon-only"
-          title="Toggle left panel"
-          aria-pressed={leftDockOpen}
-          onclick={() => (leftDockOpen = !leftDockOpen)}
-        >
-          <PanelLeft size={16} />
-        </button>
-        <button
-          class:active={rightDockOpen}
-          class="tb-btn icon-only"
-          title="Toggle right panel"
-          aria-pressed={rightDockOpen}
-          onclick={() => (rightDockOpen = !rightDockOpen)}
-        >
-          <PanelRight size={16} />
-        </button>
-      </div>
-
-      <div class="tb-sep"></div>
 
       <!-- App -->
       <div class="tb-group">
