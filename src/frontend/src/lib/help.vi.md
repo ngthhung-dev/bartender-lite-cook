@@ -355,6 +355,3 @@ thành công được ghi vào **Lịch sử in**. Với chữ CJK/tiếng Việ
 ---
 
 Bartender Lite by ngthhung — Copyright © 2026 ngthhung · ngthhung.dev@gmail.com · 0968 799 365.
-
-Dựa trên SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN,
-cấp phép GPL-3.0-or-later. Bartender Lite không phải bản phát hành chính thức của SLD.

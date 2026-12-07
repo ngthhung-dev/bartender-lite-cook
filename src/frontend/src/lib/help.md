@@ -349,6 +349,3 @@ text use a **raster** printer profile.
 ---
 
 Bartender Lite by ngthhung — Copyright © 2026 ngthhung · ngthhung.dev@gmail.com · 0968 799 365.
-
-Based on SLD – Simple Label Designer, Copyright © 2026 CORESYSTEM VN,
-licensed under GPL-3.0-or-later. Bartender Lite is not an official SLD release.
