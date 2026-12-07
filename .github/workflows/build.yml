@@ -1,0 +1,135 @@
+name: Build
+
+# Chỉ build khi được ra lệnh (Actions -> Build -> Run workflow, hoặc `gh workflow run build.yml`).
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tạo GitHub Release'
+        type: boolean
+        default: true
+      version:
+        description: 'Tự nhập phiên bản (vd 1.2.3). Để trống = tự tăng từ bản phát hành gần nhất'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+  WAILS_VERSION: 'v2.17.1'
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      # Phiên bản tự tăng mỗi lần build, tính từ bản phát hành gần nhất:
+      #   1.0.1 -> 1.0.2 -> ... -> 1.0.99 -> 1.1.0 -> ... -> 1.99.99 -> 2.0.0
+      - name: Phiên bản kế tiếp
+        id: v
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            V="${{ inputs.version }}"; V="${V#v}"
+          else
+            LAST=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/v##' | grep -E '^[1-9][0-9]*\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
+            LAST=${LAST:-1.0.0}
+            IFS=. read -r MA MI PA <<< "$LAST"
+            PA=$((PA + 1))
+            if [ "$PA" -gt 99 ]; then PA=0; MI=$((MI + 1)); fi
+            if [ "$MI" -gt 99 ]; then MI=0; MA=$((MA + 1)); fi
+            V="$MA.$MI.$PA"
+            echo "Bản gần nhất: $LAST"
+          fi
+          echo "Phiên bản: $V"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: src
+    env:
+      V: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: src/go.sum
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Cài Wails CLI và NSIS
+        shell: pwsh
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@$env:WAILS_VERSION
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
+            'C:\Program Files (x86)\NSIS' | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      - name: Ghi số phiên bản
+        shell: pwsh
+        run: |
+          $b = 'internal/branding/branding.go'
+          (Get-Content $b -Raw) -replace 'Version   = "[0-9.]+"', "Version   = `"$env:V`"" | Set-Content $b -NoNewline -Encoding utf8
+          $w = 'wails.json'
+          (Get-Content $w -Raw) -replace '"productVersion": "[0-9.]+"', "`"productVersion`": `"$env:V`"" | Set-Content $w -NoNewline -Encoding utf8
+          Select-String -Path $b, $w -Pattern $env:V
+
+      - name: Build
+        shell: pwsh
+        run: |
+          node scripts/build-tokens.mjs
+          wails build -clean -nsis -platform windows/amd64 -trimpath
+          Get-ChildItem build/bin
+
+      - name: Test
+        shell: pwsh
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Đổi tên bộ cài
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ../out | Out-Null
+          Copy-Item build/bin/LabelLite-amd64-installer.exe "../out/LabelLite-$env:V-win-x64-setup.exe"
+          Get-ChildItem ../out
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows
+          path: out/*.exe
+
+  release:
+    needs: [version, windows]
+    if: ${{ !cancelled() && inputs.release && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+      - name: Tạo release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.version }}
+        run: |
+          ls -la out
+          gh release create "v$V" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Label Lite $V" \
+            --notes "Bộ cài Windows (x64): LabelLite-$V-win-x64-setup.exe"

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "LabelLite",
+  "outputfilename": "LabelLite",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "ngthhung",
+    "email": "ngthhung.dev@gmail.com"
+  },
+  "info": {
+    "companyName": "ngthhung",
+    "productName": "Label Lite by ngthhung",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright © 2026 ngthhung",
+    "comments": "Label design and printing. Based on SLD – Simple Label Designer (GPL-3.0).",
+    "fileAssociations": [
+      {
+        "ext": "sld",
+        "name": "LabelLite.Template",
+        "description": "Label Lite Template",
+        "iconName": "appicon"
+      }
+    ]
+  }
+}
