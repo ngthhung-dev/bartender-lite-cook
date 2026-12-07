@@ -167,6 +167,7 @@ export const VI: Record<string, string> = {
   'Enabled': 'Đang bật',
   'Paused': 'Tạm dừng',
   'Interval must be at least 5 seconds': 'Chu kỳ tối thiểu 5 giây',
+  Running: 'Đang chạy',
   Minimize: 'Thu nhỏ',
   Maximize: 'Phóng to',
   Restore: 'Thu về',

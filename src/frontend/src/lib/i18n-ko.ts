@@ -165,6 +165,7 @@ export const KO: Record<string, string> = {
   'Enabled': '사용 중',
   'Paused': '일시 중지됨',
   'Interval must be at least 5 seconds': '주기는 최소 5초입니다',
+  Running: '실행 중',
   Minimize: '최소화',
   Maximize: '최대화',
   Restore: '이전 크기로',

@@ -165,6 +165,7 @@ export const ZH: Record<string, string> = {
   'Enabled': '已启用',
   'Paused': '已暂停',
   'Interval must be at least 5 seconds': '间隔至少 5 秒',
+  Running: '运行中',
   Minimize: '最小化',
   Maximize: '最大化',
   Restore: '还原',

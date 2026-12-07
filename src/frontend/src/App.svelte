@@ -1577,7 +1577,7 @@
       id: '',
       name: 'New automation',
       kind: 'file',
-      enabled: false,
+      enabled: true,
       template: template?.name ?? '',
       printerId: selectedPrinterId || 'zebra-zpl-203',
       address: '',
@@ -6045,9 +6045,18 @@
                     }}
                   >
                     <strong>{connector.name}</strong>
-                    <span>{connector.kind.toUpperCase()} · {connector.enabled ? 'enabled' : 'paused'} · {connector.lastStatus || 'never run'}</span>
+                    <span
+                      >{connector.kind.toUpperCase()} · <b class="conn-state" class:on={connector.enabled}
+                        >{connector.enabled ? 'Running' : 'Paused'}</b
+                      > · {connector.lastStatus || 'never run'}</span
+                    >
                   </button>
-                  <button class="mini-action" title={connector.enabled ? 'Pause' : 'Enable'} onclick={() => toggleConnector(connector)}>
+                  <button
+                    class="mini-action power"
+                    class:on={connector.enabled}
+                    title={connector.enabled ? 'Pause' : 'Enable'}
+                    onclick={() => toggleConnector(connector)}
+                  >
                     <Power size={13} />
                   </button>
                   <button class="mini-action" title="Run now" onclick={() => runConnectorNow(connector.id)} disabled={connectorBusy}>
@@ -7531,6 +7540,16 @@
     border-radius: var(--radius-md);
     color: var(--text-secondary);
     font-size: 11px;
+  }
+  .conn-state {
+    color: var(--danger-base);
+    font-weight: 600;
+  }
+  .conn-state.on {
+    color: var(--success-base, #16a34a);
+  }
+  .mini-action.power.on {
+    color: var(--success-base, #16a34a);
   }
   .connector-row.selected {
     border-color: var(--accent-base);
