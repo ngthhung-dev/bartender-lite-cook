@@ -54,6 +54,9 @@ VIAddVersionKey "ProductName"     "${INFO_PRODUCTNAME}"
 ManifestDPIAware true
 
 !include "MUI.nsh"
+!include "nsDialogs.nsh"
+!include "FileFunc.nsh"
+!include "LogicLib.nsh"
 
 !define MUI_ICON "..\icon.ico"
 !define MUI_UNICON "..\icon.ico"
@@ -61,7 +64,9 @@ ManifestDPIAware true
 !define MUI_FINISHPAGE_NOAUTOCLOSE # Wait on the INSTFILES page so the user can take a look into the details of the installation steps
 !define MUI_ABORTWARNING # This will warn the user if they exit from the installer.
 
-# Hộp chọn ngôn ngữ khi mở bộ cài (Tiếng Việt / English / 简体中文 / 한국어); nhớ lựa chọn cho lần gỡ cài đặt.
+# Ngôn ngữ bộ cài: chọn ở trang đầu (LanguagePage, xem dưới), mặc định Tiếng Việt.
+# Hộp LangDLL của NSIS tự xếp danh sách theo ABC và nút OK/Cancel luôn bằng tiếng
+# Anh, nên chỉ còn dùng khi gỡ cài đặt mà không tìm thấy lựa chọn đã lưu.
 !define MUI_LANGDLL_WINDOWTITLE "Ngôn ngữ cài đặt / Installer Language / 安装语言 / 설치 언어"
 !define MUI_LANGDLL_INFO "Chọn ngôn ngữ cài đặt:$\r$\nPlease select a language:$\r$\n请选择安装语言 / 설치 언어를 선택하세요:"
 !define MUI_LANGDLL_ALWAYSSHOW
@@ -69,10 +74,15 @@ ManifestDPIAware true
 !define MUI_LANGDLL_REGISTRY_KEY "Software\bartender-lite"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 
+Page custom LanguagePageShow LanguagePageLeave # Chọn ngôn ngữ (Tiếng Việt đầu tiên).
 !insertmacro MUI_PAGE_WELCOME # Welcome to the installer page.
 # !insertmacro MUI_PAGE_LICENSE "resources\eula.txt" # Adds a EULA page to the installer
 !insertmacro MUI_PAGE_DIRECTORY # In which folder install page.
 !insertmacro MUI_PAGE_INSTFILES # Installing page.
+# Trang cuối: ô "Mở Bartender Lite" (đánh dấu sẵn).
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "$(MSG_RUNAPP)"
+!define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
 !insertmacro MUI_PAGE_FINISH # Finished installation page.
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -107,9 +117,83 @@ OutFile "..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the inst
 !endif # Default installing folder ($PROGRAMFILES is Program Files folder).
 ShowInstDetails show # This will always show the installation details.
 
+Var LangChosen
+Var LangDialog
+Var LangVI
+Var LangEN
+Var LangZH
+Var LangKO
+
 Function .onInit
-   !insertmacro MUI_LANGDLL_DISPLAY
+   ; NSIS áp ngôn ngữ một lần, ngay sau .onInit. Chọn ngôn ngữ khác ở trang đầu
+   ; thì bộ cài tự mở lại với /LANG=<mã> (xem LanguagePageLeave).
+   StrCpy $LANGUAGE ${LANG_VIETNAMESE}
+   StrCpy $LangChosen 0
+   ${GetParameters} $R0
+   ClearErrors
+   ${GetOptions} $R0 "/LANG=" $R1
+   ${IfNot} ${Errors}
+   ${AndIf} $R1 != ""
+      StrCpy $LANGUAGE $R1
+      StrCpy $LangChosen 1
+   ${EndIf}
    !insertmacro wails.checkArchitecture
+FunctionEnd
+
+Function LanguagePageShow
+   ${If} $LangChosen == 1
+      Abort ; ngôn ngữ đã chọn (bộ cài được mở lại), bỏ qua trang này
+   ${EndIf}
+   !insertmacro MUI_HEADER_TEXT "Ngôn ngữ cài đặt" "Chọn ngôn ngữ cho bộ cài và ứng dụng Bartender Lite."
+   nsDialogs::Create 1018
+   Pop $LangDialog
+   ${If} $LangDialog == error
+      Abort
+   ${EndIf}
+   ${NSD_CreateLabel} 0 0 100% 24u "Chọn ngôn ngữ cài đặt / Select a language / 选择安装语言 / 설치 언어 선택:"
+   Pop $0
+   ${NSD_CreateRadioButton} 10u 30u 90% 12u "Tiếng Việt"
+   Pop $LangVI
+   ${NSD_AddStyle} $LangVI ${WS_GROUP}
+   ${NSD_CreateRadioButton} 10u 46u 90% 12u "English"
+   Pop $LangEN
+   ${NSD_CreateRadioButton} 10u 62u 90% 12u "简体中文"
+   Pop $LangZH
+   ${NSD_CreateRadioButton} 10u 78u 90% 12u "한국어"
+   Pop $LangKO
+   ${NSD_Check} $LangVI
+   ${NSD_SetFocus} $LangVI
+   nsDialogs::Show
+FunctionEnd
+
+Function LanguagePageLeave
+   StrCpy $R0 ${LANG_VIETNAMESE}
+   ${NSD_GetState} $LangEN $0
+   ${If} $0 == ${BST_CHECKED}
+      StrCpy $R0 ${LANG_ENGLISH}
+   ${EndIf}
+   ${NSD_GetState} $LangZH $0
+   ${If} $0 == ${BST_CHECKED}
+      StrCpy $R0 ${LANG_SIMPCHINESE}
+   ${EndIf}
+   ${NSD_GetState} $LangKO $0
+   ${If} $0 == ${BST_CHECKED}
+      StrCpy $R0 ${LANG_KOREAN}
+   ${EndIf}
+   ${If} $R0 == ${LANG_VIETNAMESE}
+      Return ; tiếp tục bằng Tiếng Việt
+   ${EndIf}
+   ; Mở lại bộ cài bằng ngôn ngữ đã chọn (đang chạy quyền admin nên không hỏi UAC lần nữa).
+   ${GetParameters} $R1
+   HideWindow
+   Exec '"$EXEPATH" $R1 /LANG=$R0'
+   Quit
+FunctionEnd
+
+; Mở app bằng quyền người dùng thường (qua Explorer), không chạy kèm quyền admin
+; của bộ cài.
+Function LaunchApp
+   Exec '"$WINDIR\explorer.exe" "$INSTDIR\${PRODUCT_EXECUTABLE}"'
 FunctionEnd
 
 Function un.onInit

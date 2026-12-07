@@ -21,3 +21,8 @@ LangString MSG_KEEPDATA ${LANG_VIETNAMESE} "Dữ liệu của bạn (mẫu tem, 
 LangString MSG_KEEPDATA ${LANG_ENGLISH}    "Your data (templates, database) is kept in %APPDATA%\bartender-lite."
 LangString MSG_KEEPDATA ${LANG_SIMPCHINESE} "你的数据（模板、数据库）保留在 %APPDATA%\bartender-lite。"
 LangString MSG_KEEPDATA ${LANG_KOREAN}     "데이터(템플릿, 데이터베이스)는 %APPDATA%\bartender-lite에 보관됩니다."
+
+LangString MSG_RUNAPP ${LANG_VIETNAMESE} "Mở Bartender Lite"
+LangString MSG_RUNAPP ${LANG_ENGLISH}    "Open Bartender Lite"
+LangString MSG_RUNAPP ${LANG_SIMPCHINESE} "打开 Bartender Lite"
+LangString MSG_RUNAPP ${LANG_KOREAN}     "Bartender Lite 열기"
