@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/ngthhung-dev/bartender-lite-cook/internal/store"
@@ -17,5 +18,21 @@ func TestOrderByIDConnectors(t *testing.T) {
 	}
 	if list[0].ID != "a" {
 		t.Fatal("orderByID must not modify its input")
+	}
+}
+
+func TestCleanFolderPath(t *testing.T) {
+	for in, want := range map[string]string{
+		`"D:/ToPrint"`: filepath.Clean("D:/ToPrint"),
+		`  D:/ToPrint/ `: filepath.Clean("D:/ToPrint"),
+		`'C:/a b'`:      filepath.Clean("C:/a b"),
+		`  `:            "",
+	} {
+		if got := cleanFolderPath(in); got != want {
+			t.Errorf("cleanFolderPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if !skipDropFile("~$Book.xlsx") || !skipDropFile(".tmp.csv") || skipDropFile("orders.csv") {
+		t.Error("skipDropFile should skip Office lock and hidden files only")
 	}
 }

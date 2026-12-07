@@ -83,6 +83,7 @@ func (a *App) SaveConnector(c store.Connector) (*store.Connector, error) {
 	if c.ID == "" {
 		c.ID = fmt.Sprintf("conn_%d", time.Now().UnixNano())
 	}
+	c.Path = cleanFolderPath(c.Path)
 	if c.Kind != "file" && c.Kind != "sql" {
 		return nil, fmt.Errorf("kind must be file or sql")
 	}
@@ -210,30 +211,50 @@ func (a *App) templateFor(c *store.Connector) (*label.Template, error) {
 	return a.FindTemplate(c.Template)
 }
 
+// cleanFolderPath tidies a pasted folder path: Windows "Copy as path" wraps
+// it in quotes, and stray spaces or a trailing slash are common.
+func cleanFolderPath(p string) string {
+	p = strings.TrimSpace(p)
+	if len(p) >= 2 && (p[0] == '"' && p[len(p)-1] == '"' || p[0] == '\'' && p[len(p)-1] == '\'') {
+		p = strings.TrimSpace(p[1 : len(p)-1])
+	}
+	if p == "" {
+		return ""
+	}
+	return filepath.Clean(p)
+}
+
+// skipDropFile reports files a watch folder must ignore: Office lock files
+// (~$Book.xlsx, made while the workbook is open) and hidden/temp files.
+func skipDropFile(name string) bool {
+	return strings.HasPrefix(name, "~$") || strings.HasPrefix(name, ".")
+}
+
 func (a *App) runFileConnector(c *store.Connector) (string, error) {
-	if c.Path == "" {
+	folder := cleanFolderPath(c.Path)
+	if folder == "" {
 		return "", fmt.Errorf("folder path is required")
 	}
-	info, err := os.Stat(c.Path)
+	info, err := os.Stat(folder)
 	if err != nil || !info.IsDir() {
-		return "", fmt.Errorf("folder not found: %s", c.Path)
+		return "", fmt.Errorf("folder not found: %s", folder)
 	}
 	seen := loadSeen(c.Seen)
-	entries, err := os.ReadDir(c.Path)
+	entries, err := os.ReadDir(folder)
 	if err != nil {
 		return "", err
 	}
 	processed := 0
 	files := 0
 	for _, entry := range entries {
-		if entry.IsDir() {
+		if entry.IsDir() || skipDropFile(entry.Name()) {
 			continue
 		}
 		ext := strings.ToLower(filepath.Ext(entry.Name()))
 		if ext != ".csv" && ext != ".tsv" && ext != ".json" && ext != ".xlsx" && ext != ".xlsm" {
 			continue
 		}
-		path := filepath.Join(c.Path, entry.Name())
+		path := filepath.Join(folder, entry.Name())
 		fingerprint, err := fileFingerprint(path)
 		if err != nil || seen[fingerprint] {
 			continue
@@ -242,7 +263,7 @@ func (a *App) runFileConnector(c *store.Connector) (string, error) {
 		table, err := dataset.LoadFile(path)
 		if err != nil {
 			seen[fingerprint] = true
-			_ = moveTo(path, filepath.Join(c.Path, "error"))
+			_ = moveTo(path, filepath.Join(folder, "error"))
 			continue
 		}
 		tpl, err := a.templateFor(c)
@@ -256,7 +277,7 @@ func (a *App) runFileConnector(c *store.Connector) (string, error) {
 			processed += len(table.Rows)
 		}
 		seen[fingerprint] = true
-		_ = moveTo(path, filepath.Join(c.Path, "processed"))
+		_ = moveTo(path, filepath.Join(folder, "processed"))
 	}
 	c.Seen = writeSeen(seen)
 	if files == 0 {
