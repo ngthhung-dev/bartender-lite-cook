@@ -3,6 +3,117 @@
 Bartender Lite by ngthhung is a free label designer for Windows and Linux.
 This help covers the basic workflow. Press **F1** at any time to reopen it.
 
+## Toolbar: the main buttons
+
+### Import code
+Turns **label-printer command code** into a label you can edit.
+Label printers take text commands in their own language: **ZPL** (Zebra),
+**TSPL** (TSC, Xprinter, Gprinter…), **EPL** (older Zebra), for example
+`^XA^FO50,50^A0N,30,30^FDHello^FS^XZ`.
+
+- Paste the code or choose a `.zpl` / `.tspl` / `.txt` file, keep
+  **Auto-detect** or pick the format, then import.
+- Bartender Lite creates matching text, barcode, QR, box… objects you can keep
+  editing. Commands it cannot convert (for example raster graphics) are listed
+  as warnings.
+- Use it when another program or an ERP already produces ZPL/TSPL labels and
+  you want to edit them instead of drawing from scratch.
+
+### Export ▾
+Saves the label to a file:
+
+| Item | File | Use it to |
+|---|---|---|
+| **Template** | `.sld` | Bartender Lite's own file: move to another PC, send to someone to edit |
+| **Image PNG** | `.png` | Sharp image on white: chat apps, documents |
+| **Image JPEG** | `.jpg` | Smaller image than PNG |
+| **Document PDF** | `.pdf` | Print shops, office printers, archiving |
+
+Images and PDFs use the **currently selected data record** (see **Data**).
+
+### Preview
+Shows **the whole page exactly as it will print**: media size, margins and
+several labels per sheet when rows/columns are set. With data loaded, use
+**◀ Prev / Next ▶** (or the left/right arrow keys) to step through records.
+Check it before a large batch to save media.
+
+### Print
+Sends the label to a printer.
+
+- **Printer**: one of the printers set up in **Printer settings**.
+- **Scope**: the current record, or all records (batch).
+- **Copies**: labels per record.
+- **Duplicate warning**: if a label with the same content was printed before,
+  Bartender Lite asks again (**Print anyway**), so asset tags or serial numbers
+  are not printed twice.
+- Batches: **Cancel remaining** stops before the next label; labels already
+  sent to the printer cannot be recalled.
+
+### Data
+**Batch-print labels from a list**, like mail merge in Word.
+
+1. Load data: **Excel** (`.xlsx`), **CSV**, **TSV**, **JSON**; a read-only
+   **SQL Server** query (connections can be saved, passwords are encrypted); or
+   a **SQLite** file (`.db`).
+2. Bind columns with `{{column}}` in text, barcode, QR or table cells. For a
+   file with `item_code` and `item_name` columns: text `Name: {{item_name}}`,
+   barcode data `{{item_code}}`.
+3. Click a row in the data table: the label on screen shows that row.
+4. Print with scope **All records**: 500 rows give 500 labels, each different.
+
+Built-in tokens need no column: `{{serial}}` (running number; set start, step
+and digits in **Label properties → Serial numbering**), `{{date}}`, `{{time}}`
+(date/time of printing, e.g. `{{date:DD/MM/YYYY}}`).
+
+The **Integration API** item lets other software (ERP, MES, scripts) send
+print jobs over this PC's local network interface. It is off by default; turn
+it on only when a system needs it (see section 11).
+
+### Automations
+**Prints automatically, without pressing Print.** The app must stay open.
+
+- **File watch**: every X seconds Bartender Lite checks a folder (for example
+  `D:\ToPrint`). A new Excel/CSV/JSON file is printed row by row with the
+  chosen template, then moved to `processed/` (failures go to `error/`). Each
+  file prints once. Example: the warehouse drops its receiving list into a
+  shared folder and the labels come out.
+- **SQL poll**: uses a SQL Server connection saved in **Data** and runs the
+  query every X seconds. The first run prints everything; later runs print
+  **only new rows**. Example: a new order in the database prints its shipping
+  label.
+
+Each rule has a name, on/off, template, printer, interval (at least 5 seconds)
+and **Run now** to try it. Details in section 6.
+
+### ⚙ App settings
+- **Default printer**: preselected in the print dialog.
+- **Barcode symbologies**: which types the barcode list offers (Code 128,
+  EAN-13, QR, Data Matrix…). Common types are on by default.
+- **Integration API**: lets other software send print jobs, or not.
+- **Print history**: recent prints, with a clear button.
+- **About**: version, data location, **language**, **light/dark theme**.
+
+### 🖨 Printer settings
+Sets up each label printer:
+
+- **Display name**, **paper size**, **resolution** (203/300 dpi, printed on the
+  printer).
+- **Protocol**: ZPL (Zebra) or TSPL (TSC, Xprinter…).
+- **Mode**: **Native** sends text commands — fast, but depends on the
+  printer's fonts and may garble accents; **Raster** sends the whole image and
+  **prints exactly what you see**. Use raster for Vietnamese, Chinese, Korean.
+- **Darkness**, **speed**.
+- **Connection / address**: network printer `192.168.1.50:9100`; USB printer on
+  Windows `spool:Printer name` (exactly as in *Printers & scanners*); test file
+  `file:C:\test.zpl`.
+- **Calibration**: if prints are consistently shifted, adjust **Offset X/Y**
+  (0.5 mm steps); choose the media sensor: gap, black mark or continuous.
+- **Test connection** checks that a network printer answers.
+
+**Everyday flow:** set up the printer once in 🖨 → design the label → for many
+labels load Excel in **Data** and bind `{{column}}` → **Preview** → **Print**.
+**Automations** are for labels that should print with nobody clicking.
+
 ## 1. Start a label
 
 - **New** creates a blank label. If the current document has unsaved changes,

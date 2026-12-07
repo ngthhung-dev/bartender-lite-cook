@@ -3,8 +3,116 @@
 Bartender Lite by ngthhung là phần mềm thiết kế nhãn miễn phí cho Windows và Linux.
 Phần này hướng dẫn cách dùng cơ bản. Nhấn **F1** bất cứ lúc nào để mở lại.
 
-Đổi ngôn ngữ giao diện (Tiếng Việt / English) bằng nút **VI/EN** trên thanh công cụ
+Đổi ngôn ngữ giao diện (Tiếng Việt / English / 简体中文 / 한국어) bằng nút ngôn ngữ trên thanh công cụ
 hoặc trong **Cài đặt → Giới thiệu → Ngôn ngữ**.
+
+## Thanh công cụ: các nút chính
+
+### Nhập mã máy in
+Chuyển **mã lệnh của máy in tem** thành nhãn để chỉnh trong app.
+Máy in tem nhận chuỗi lệnh theo ngôn ngữ riêng: **ZPL** (Zebra), **TSPL**
+(TSC, Xprinter, Gprinter…), **EPL** (Zebra đời cũ), ví dụ
+`^XA^FO50,50^A0N,30,30^FDXin chao^FS^XZ`.
+
+- Dán đoạn mã hoặc chọn file `.zpl` / `.tspl` / `.txt`, để **Tự nhận dạng**
+  hoặc chọn loại, rồi bấm Nhập.
+- App tạo các phần tử chữ, mã vạch, QR, khung… tương ứng để chỉnh tiếp. Lệnh
+  không chuyển được (ví dụ ảnh dạng lệnh in) được liệt kê trong cảnh báo.
+- Dùng khi đã có tem do phần mềm khác hoặc ERP xuất ra dạng ZPL/TSPL và muốn
+  sửa lại thay vì vẽ từ đầu.
+
+### Xuất ▾
+Lưu nhãn ra file:
+
+| Mục | File | Dùng để |
+|---|---|---|
+| **Mẫu** | `.sld` | File mẫu của app: mang sang máy khác, gửi người khác mở lại để sửa |
+| **Hình ảnh PNG** | `.png` | Ảnh nét, nền trắng: gửi Zalo, chèn tài liệu |
+| **Hình ảnh JPEG** | `.jpg` | Ảnh nhẹ hơn PNG |
+| **Tài liệu PDF** | `.pdf` | In ở tiệm, in bằng máy in văn phòng, lưu hồ sơ |
+
+Ảnh và PDF xuất theo **bản ghi dữ liệu đang chọn** (xem **Dữ liệu**).
+
+### Xem trước
+Hiện **cả trang giấy đúng như khi in**: khổ giấy, lề, nhiều tem trên một tờ
+nếu có đặt số dòng/số cột. Có dữ liệu thì bấm **◀ Trước / Sau ▶** (hoặc phím
+mũi tên trái/phải) để xem từng bản ghi. Nên xem trước khi in hàng loạt để khỏi
+phí giấy.
+
+### In
+Gửi nhãn xuống máy in.
+
+- **Máy in**: chọn một máy đã khai báo trong **Cài đặt máy in**.
+- **Phạm vi**: chỉ bản ghi đang chọn, hoặc tất cả bản ghi (in hàng loạt).
+- **Số bản**: số tem in cho mỗi bản ghi.
+- **Cảnh báo in trùng**: tem có nội dung giống hệt đã từng in thì app hỏi lại
+  **Vẫn in**, tránh in trùng mã tài sản hay số sê-ri.
+- In hàng loạt: **Huỷ phần còn lại** dừng trước tem kế tiếp; tem đã gửi xuống
+  máy in thì không thu lại được.
+
+### Dữ liệu
+**In tem hàng loạt từ danh sách**, giống trộn thư trong Word.
+
+1. Nạp dữ liệu: **Excel** (`.xlsx`), **CSV**, **TSV**, **JSON**; truy vấn
+   **SQL Server** (chỉ đọc, kết nối lưu lại được, mật khẩu được mã hoá); hoặc
+   file **SQLite** (`.db`).
+2. Gắn cột vào nhãn bằng `{{tên_cột}}` trong chữ, mã vạch, QR hay ô bảng. Ví dụ
+   file có cột `ma_sp`, `ten_sp`: chữ `Tên: {{ten_sp}}`, dữ liệu mã vạch
+   `{{ma_sp}}`.
+3. Bấm một dòng trong bảng dữ liệu: nhãn trên màn hình hiện theo dòng đó.
+4. In với phạm vi **Tất cả bản ghi**: 500 dòng ra 500 tem, mỗi tem một nội dung.
+
+Mã tự sinh không cần cột: `{{serial}}` (số thứ tự tự tăng; đặt bắt đầu, bước,
+số chữ số ở **Thuộc tính nhãn → Số sê-ri**), `{{date}}`, `{{time}}` (ngày giờ
+lúc in, ví dụ `{{date:DD/MM/YYYY}}`).
+
+Mục **Integration API** cho phần mềm khác (ERP, MES, script) gửi lệnh in qua
+mạng nội bộ của máy. Mặc định tắt; chỉ bật khi có hệ thống cần nối vào
+(xem mục 11).
+
+### Tự động hoá
+**In tự động, không cần bấm In.** App phải đang mở.
+
+- **Theo dõi thư mục**: cứ mỗi X giây app kiểm tra một thư mục (ví dụ
+  `D:\CanIn`). Có file Excel/CSV/JSON mới thì tự in toàn bộ các dòng bằng mẫu
+  đã chọn, rồi chuyển file sang `processed/` (lỗi thì sang `error/`). Mỗi file
+  chỉ in một lần. Ví dụ: kho xuất danh sách hàng nhập vào thư mục chung, tem tự
+  in ra.
+- **Truy vấn SQL định kỳ**: dùng kết nối SQL Server đã lưu trong **Dữ liệu**,
+  cứ mỗi X giây chạy câu truy vấn. Lần đầu in tất cả, các lần sau **chỉ in dòng
+  mới**. Ví dụ: có đơn hàng mới trong cơ sở dữ liệu thì tem giao hàng tự in.
+
+Mỗi quy tắc có tên, bật/tắt, mẫu tem, máy in, chu kỳ (tối thiểu 5 giây) và nút
+**Chạy ngay** để thử. Chi tiết ở mục 6.
+
+### ⚙ Cài đặt ứng dụng
+- **Máy in mặc định**: chọn sẵn khi mở hộp thoại In.
+- **Loại mã vạch**: loại nào hiện trong danh sách khi tạo mã vạch (Code 128,
+  EAN-13, QR, Data Matrix…). Mặc định bật các loại thông dụng.
+- **Integration API**: bật/tắt việc cho phần mềm khác gửi lệnh in.
+- **Lịch sử in**: các lần in gần đây, có nút xoá.
+- **Giới thiệu**: phiên bản, nơi lưu dữ liệu, **ngôn ngữ**, **giao diện
+  sáng/tối**.
+
+### 🖨 Cài đặt máy in
+Khai báo từng máy in tem:
+
+- **Tên hiển thị**, **khổ giấy**, **độ phân giải** (203/300 dpi, ghi trên máy).
+- **Kiểu lệnh**: ZPL (Zebra) hoặc TSPL (TSC, Xprinter…).
+- **Chế độ**: **Native** gửi lệnh chữ, in nhanh nhưng phụ thuộc phông của máy
+  in, dễ lỗi dấu tiếng Việt; **Raster** gửi nguyên hình, **in giống y màn hình**,
+  nên dùng cho tiếng Việt, tiếng Trung, tiếng Hàn.
+- **Độ đậm**, **tốc độ**.
+- **Địa chỉ kết nối**: máy in mạng `192.168.1.50:9100`; máy USB trên Windows
+  `spool:Tên máy in` (đúng tên trong *Printers & scanners*); in thử ra file
+  `file:C:\test.zpl`.
+- **Hiệu chỉnh**: tem in lệch đều thì chỉnh **độ lệch X/Y** (mỗi lần 0,5 mm);
+  chọn cảm biến giấy: tem có khe hở, vạch đen, hay giấy liên tục.
+- **Kiểm tra kết nối** để thử máy in mạng có phản hồi không.
+
+**Cách dùng thường ngày:** khai báo máy in một lần ở 🖨 → thiết kế tem → in
+nhiều thì nạp Excel ở **Dữ liệu** và gắn `{{cột}}` → **Xem trước** → **In**.
+**Tự động hoá** dành cho khi muốn tem tự in ra mà không cần ai bấm.
 
 ## 1. Bắt đầu một nhãn
 
