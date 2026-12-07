@@ -418,6 +418,7 @@ export const VI: Record<string, string> = {
   // Settings
   Settings: 'Cài đặt',
   'Application, workspace and integration.': 'Ứng dụng, không gian làm việc và tích hợp.',
+  Printers: 'Máy in',
   General: 'Chung',
   'Default printer': 'Máy in mặc định',
   'Preselected when you open the print dialog. Per-printer networking lives in Printers.':

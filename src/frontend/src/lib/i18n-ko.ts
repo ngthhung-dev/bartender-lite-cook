@@ -413,6 +413,7 @@ export const KO: Record<string, string> = {
   // Settings
   Settings: '설정',
   'Application, workspace and integration.': '앱, 작업 공간 및 통합.',
+  Printers: '프린터',
   General: '일반',
   'Default printer': '기본 프린터',
   'Preselected when you open the print dialog. Per-printer networking lives in Printers.':

@@ -413,6 +413,7 @@ export const ZH: Record<string, string> = {
   // Settings
   Settings: '设置',
   'Application, workspace and integration.': '应用、工作区和集成。',
+  Printers: '打印机',
   General: '常规',
   'Default printer': '默认打印机',
   'Preselected when you open the print dialog. Per-printer networking lives in Printers.':

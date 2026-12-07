@@ -42,7 +42,7 @@ phí giấy.
 ### In
 Gửi nhãn xuống máy in.
 
-- **Máy in**: chọn một máy đã khai báo trong **Cài đặt máy in**.
+- **Máy in**: chọn một máy đã khai báo trong **Cài đặt ứng dụng → Máy in**.
 - **Phạm vi**: chỉ bản ghi đang chọn, hoặc tất cả bản ghi (in hàng loạt).
 - **Số bản**: số tem in cho mỗi bản ghi.
 - **Cảnh báo in trùng**: tem có nội dung giống hệt đã từng in thì app hỏi lại
@@ -86,6 +86,8 @@ Mỗi quy tắc có tên, bật/tắt, mẫu tem, máy in, chu kỳ (tối thi�
 **Chạy ngay** để thử. Chi tiết ở mục 6.
 
 ### ⚙ Cài đặt ứng dụng
+Gồm 2 thẻ: **Chung** (bên dưới) và **Máy in** (mục kế tiếp).
+
 - **Máy in mặc định**: chọn sẵn khi mở hộp thoại In.
 - **Loại mã vạch**: loại nào hiện trong danh sách khi tạo mã vạch (Code 128,
   EAN-13, QR, Data Matrix…). Mặc định bật các loại thông dụng.
@@ -94,8 +96,9 @@ Mỗi quy tắc có tên, bật/tắt, mẫu tem, máy in, chu kỳ (tối thi�
 - **Giới thiệu**: phiên bản, nơi lưu dữ liệu, **ngôn ngữ**, **giao diện
   sáng/tối**.
 
-### 🖨 Cài đặt máy in
-Khai báo từng máy in tem:
+### ⚙ Cài đặt ứng dụng → Máy in
+Khai báo từng máy in tem. Kéo máy in trong danh sách để đổi thứ tự; máy không
+dùng có thể xoá và khôi phục lại sau.
 
 - **Tên hiển thị**, **khổ giấy**, **độ phân giải** (203/300 dpi, ghi trên máy).
 - **Kiểu lệnh**: ZPL (Zebra) hoặc TSPL (TSC, Xprinter…).
@@ -110,7 +113,7 @@ Khai báo từng máy in tem:
   chọn cảm biến giấy: tem có khe hở, vạch đen, hay giấy liên tục.
 - **Kiểm tra kết nối** để thử máy in mạng có phản hồi không.
 
-**Cách dùng thường ngày:** khai báo máy in một lần ở 🖨 → thiết kế tem → in
+**Cách dùng thường ngày:** khai báo máy in một lần ở ⚙ → Máy in → thiết kế tem → in
 nhiều thì nạp Excel ở **Dữ liệu** và gắn `{{cột}}` → **Xem trước** → **In**.
 **Tự động hoá** dành cho khi muốn tem tự in ra mà không cần ai bấm.
 
@@ -453,7 +456,7 @@ thành công được ghi vào **Lịch sử in**. Với chữ CJK/tiếng Việ
   cũng tự thử các phông này.
 - Nếu máy in ra chữ lỗi ở chế độ lệnh gốc, chuyển máy in sang chế độ
   **raster** để in đúng Unicode.
-- Nếu nhãn luôn bị lệch, dùng **Cài đặt máy in → Căn chỉnh** và chỉnh lệch X/Y
+- Nếu nhãn luôn bị lệch, dùng **Cài đặt ứng dụng → Máy in → Căn chỉnh** và chỉnh lệch X/Y
   mỗi lần 0,5 mm. Nếu máy in đẩy thừa nhãn, kiểm tra loại cảm biến giấy và
   khoảng cách khe.
 - Nếu app bị tắt đột ngột, chọn **Khôi phục bản nháp** ở lần mở sau.

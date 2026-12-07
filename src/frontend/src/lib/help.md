@@ -40,7 +40,7 @@ Check it before a large batch to save media.
 ### Print
 Sends the label to a printer.
 
-- **Printer**: one of the printers set up in **Printer settings**.
+- **Printer**: one of the printers set up in **App settings → Printers**.
 - **Scope**: the current record, or all records (batch).
 - **Copies**: labels per record.
 - **Duplicate warning**: if a label with the same content was printed before,
@@ -86,6 +86,8 @@ Each rule has a name, on/off, template, printer, interval (at least 5 seconds)
 and **Run now** to try it. Details in section 6.
 
 ### ⚙ App settings
+Two tabs: **General** (below) and **Printers** (next section).
+
 - **Default printer**: preselected in the print dialog.
 - **Barcode symbologies**: which types the barcode list offers (Code 128,
   EAN-13, QR, Data Matrix…). Common types are on by default.
@@ -93,8 +95,9 @@ and **Run now** to try it. Details in section 6.
 - **Print history**: recent prints, with a clear button.
 - **About**: version, data location, **language**, **light/dark theme**.
 
-### 🖨 Printer settings
-Sets up each label printer:
+### ⚙ App settings → Printers
+Sets up each label printer. Drag printers in the list to change their order;
+unused printers can be deleted and restored later.
 
 - **Display name**, **paper size**, **resolution** (203/300 dpi, printed on the
   printer).
@@ -110,7 +113,7 @@ Sets up each label printer:
   (0.5 mm steps); choose the media sensor: gap, black mark or continuous.
 - **Test connection** checks that a network printer answers.
 
-**Everyday flow:** set up the printer once in 🖨 → design the label → for many
+**Everyday flow:** set up the printer once in ⚙ → Printers → design the label → for many
 labels load Excel in **Data** and bind `{{column}}` → **Preview** → **Print**.
 **Automations** are for labels that should print with nobody clicking.
 

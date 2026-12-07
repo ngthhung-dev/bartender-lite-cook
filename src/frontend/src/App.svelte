@@ -243,7 +243,7 @@
   let helpOpen = $state(false)
   const helpByLang: Record<Lang, string> = { en: helpMarkdown, vi: helpMarkdownVi, zh: helpMarkdownZh, ko: helpMarkdownKo }
   let helpHtml = $derived(marked.parse(helpByLang[$lang]) as string)
-  let printerSettingsOpen = $state(false)
+  let settingsTab = $state<'general' | 'printers'>('general')
   let printerDraft = $state<PrinterProfile | null>(null)
   let printerSettingsError = $state('')
   let printerSettingsBusy = $state(false)
@@ -968,9 +968,16 @@
     printAddress = printers.find((p) => p.id === selectedPrinterId)?.address ?? printAddress
   }
 
-  function openSettings() {
+  function openSettings(tab: 'general' | 'printers' = 'general') {
     settingsOpen = true
     void loadPrintHistory()
+    showSettingsTab(tab)
+  }
+
+  // App settings has two tabs: General and Printers (printer settings).
+  function showSettingsTab(tab: 'general' | 'printers') {
+    if (tab === 'printers' && settingsTab !== 'printers') preparePrinterSettings()
+    settingsTab = tab
   }
 
   async function toggleIntegrationAPI(enabled: boolean) {
@@ -1037,8 +1044,7 @@
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
   }
 
-  function openPrinterSettings() {
-    printerSettingsOpen = true
+  function preparePrinterSettings() {
     printerSettingsError = ''
     printerTestResult = ''
     printerDeleteArmed = null
@@ -1080,7 +1086,7 @@
     await refreshDeletedPrinterCount()
   }
 
-  // Drag to reorder the printer list in Printer settings.
+  // Drag to reorder the printer list in App settings → Printers.
   let printerDragId = $state<string | null>(null)
   let printerDropTarget = $state<{ id: string; after: boolean } | null>(null)
 
@@ -3581,10 +3587,6 @@
         settingsOpen = false
         return
       }
-      if (printerSettingsOpen) {
-        printerSettingsOpen = false
-        return
-      }
       if (connectorsOpen) {
         connectorsOpen = false
         return
@@ -3756,7 +3758,7 @@
 
       <div class="tb-sep"></div>
 
-      <!-- Output: check, print, printer setup -->
+      <!-- Output: check, print -->
       <div class="tb-group">
         <button class="tb-btn" title="Preview media page" onclick={openPagePreview} disabled={!template}>
           <Eye size={16} />
@@ -3769,9 +3771,6 @@
         >
           <Printer size={16} />
           <span>Print</span>
-        </button>
-        <button class="tb-btn icon-only" title="Printer settings" onclick={openPrinterSettings}>
-          <PrinterCheck size={16} />
         </button>
       </div>
 
@@ -3803,7 +3802,7 @@
 
       <!-- App -->
       <div class="tb-group">
-        <button class="tb-btn icon-only" title="App settings" onclick={openSettings}>
+        <button class="tb-btn icon-only" title="App settings" onclick={() => openSettings()}>
           <Settings size={16} />
         </button>
         <button class="tb-btn icon-only" title="Help (F1)" onclick={() => (helpOpen = true)}>
@@ -5499,7 +5498,14 @@
 
   {#if settingsOpen}
     <div class="modal-backdrop">
-      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1">
+      <div
+        class="modal settings-modal"
+        class:wide={settingsTab === 'printers'}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
+        tabindex="-1"
+      >
         <header class="modal-head">
           <div>
             <h2>Settings</h2>
@@ -5507,179 +5513,24 @@
           </div>
           <button class="modal-close" title="Close" onclick={() => (settingsOpen = false)}>×</button>
         </header>
-        <div class="modal-body">
-          <section class="settings-section">
-            <h3>General</h3>
-            <label class="field">
-              <span>Default printer</span>
-              <select class="select" value={defaultPrinterId} onchange={(e) => makeDefaultPrinter(e.currentTarget.value)}>
-                {#each printers as printer (printer.id)}
-                  <option value={printer.id}>{printer.name}</option>
-                {/each}
-              </select>
-            </label>
-            <p class="print-hint">Preselected when you open the print dialog. Per-printer networking lives in Printers.</p>
-          </section>
-
-          <section class="settings-section">
-            <h3>Barcode symbologies</h3>
-            <p class="print-hint">
-              Common formats are enabled by default. Turn on extra 1D/2D formats only when
-              your labels need them; they also appear in the barcode Properties menu.
-            </p>
-            {#each ['1D', '2D'] as group (group)}
-              <div class="barcode-settings-group">
-                <strong>{group}</strong>
-                <div class="barcode-checks">
-                  {#each BARCODE_DEFS.filter((def) => def.group === group) as def (def.id)}
-                    <label class="checkbox-field">
-                      <input
-                        type="checkbox"
-                        checked={enabledBarcodes.includes(def.id)}
-                        onchange={() => toggleBarcodeSymbology(def.id)}
-                      />
-                      <span>{def.label}</span>
-                    </label>
-                  {/each}
-                </div>
-              </div>
-            {/each}
-          </section>
-
-          <section class="settings-section">
-            <h3>Workspace</h3>
-            <div class="settings-row">
-              <span>Storage</span>
-              <strong>{appInfo?.storage ?? '—'}</strong>
-            </div>
-            <div class="settings-row">
-              <span>Database</span>
-              <code>{appInfo?.workspacePath || 'in-memory'}</code>
-              <button class="btn" onclick={() => copyText(appInfo?.workspacePath ?? '', 'Workspace path')}>Copy</button>
-            </div>
-            <div class="settings-row">
-              <span>Config folder</span>
-              <code>{appInfo?.configDir || '—'}</code>
-              <button class="btn" onclick={openConfigFolder}>Open</button>
-            </div>
-          </section>
-
-          <section class="settings-section">
-            <h3>Integration API</h3>
-            <label class="field checkbox-field">
-              <input
-                type="checkbox"
-                checked={apiInfo?.enabled ?? false}
-                disabled={apiToggleBusy}
-                onchange={(e) => toggleIntegrationAPI(e.currentTarget.checked)}
-              />
-              <span>Enable Local Integration API</span>
-            </label>
-            <p class="print-hint">
-              Off by default. Enable only when a local ERP, script or automation needs to
-              submit HTTP print jobs. The API binds to localhost and requires a bearer token.
-            </p>
-            {#if apiInfo?.enabled}
-              {#if apiInfo.running}
-                <div class="settings-row">
-                  <span>Endpoint</span>
-                  <code>{apiInfo.url}</code>
-                  <button class="btn" onclick={() => copyText(apiInfo!.url, 'API URL')}>Copy</button>
-                </div>
-                <label class="field">
-                  <span>Bearer token</span>
-                  <div class="settings-token">
-                    <input class="input" readonly value={apiInfo.token} />
-                    <button class="btn" onclick={() => copyText(apiInfo!.token, 'API token')}>Copy</button>
-                  </div>
-                </label>
-              {:else}
-                <p class="print-error">Enabled but not running. Check the address/port and restart Bartender Lite.</p>
-              {/if}
-            {:else}
-              <p class="print-hint">
-                The API is disabled. Enable it when needed, then copy the endpoint and token here.
-              </p>
-            {/if}
-          </section>
-
-          <section class="settings-section">
-            <h3>Print history</h3>
-            {#if printHistory.length === 0}
-              <p class="print-hint">No labels printed yet.</p>
-            {:else}
-              <div class="print-history">
-                {#each printHistory as record (record.id)}
-                  <div class="print-history-row">
-                    <span>{record.printedAt}</span>
-                    <strong>{record.templateName || record.templateId || 'Label'}</strong>
-                    <span>{record.printerId} · {record.copies}×</span>
-                  </div>
-                {/each}
-              </div>
-            {/if}
-            <div class="data-toolbar">
-              <button class="btn" onclick={loadPrintHistory}>Refresh</button>
-              <button class="btn danger" onclick={clearPrintHistory} disabled={printHistory.length === 0}>Clear history</button>
-            </div>
-          </section>
-
-          <section class="settings-section">
-            <h3>About</h3>
-            <div class="settings-row"><span>Product</span><strong>{appInfo?.product ?? 'Bartender Lite by ngthhung'}</strong></div>
-            <div class="settings-row"><span>Author</span><strong>{appInfo?.company ?? 'ngthhung'}</strong></div>
-            <div class="settings-row"><span>Version</span><strong>{appInfo?.version ?? '—'}</strong></div>
-            <div class="settings-row"><span>Email</span><code>{appInfo?.email ?? 'ngthhung.dev@gmail.com'}</code></div>
-            <div class="settings-row"><span>Phone</span><code>{appInfo?.phone ?? '0968 799 365'}</code></div>
-            <div class="settings-row"><span>Website</span><code>{appInfo?.website ?? 'https://github.com/ngthhung-dev/bartender-lite-cook'}</code></div>
-            <div class="settings-row"><span>Copyright</span><span>{appInfo?.copyright ?? 'Copyright © 2026 ngthhung'}</span></div>
-            <div class="settings-row"><span>Platform</span><strong>{appInfo?.platform ?? '—'}</strong></div>
-            <div class="settings-row">
-              <span>Language</span>
-              <select
-                class="select settings-lang"
-                data-no-i18n
-                value={$lang}
-                onchange={(e) => setLang(e.currentTarget.value as Lang)}
-              >
-                {#each LANGS as l (l.id)}
-                  <option value={l.id}>{l.name}</option>
-                {/each}
-              </select>
-            </div>
-            <div class="settings-row">
-              <span>Theme</span>
-              <select
-                class="select settings-lang"
-                value={$themeMode}
-                onchange={(e) => setThemeMode(e.currentTarget.value as ThemeMode)}
-              >
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-                <option value="system">System</option>
-              </select>
-            </div>
-          </section>
+        <div class="settings-tabs" role="tablist">
+          <button
+            class="settings-tab"
+            class:active={settingsTab === 'general'}
+            role="tab"
+            aria-selected={settingsTab === 'general'}
+            onclick={() => showSettingsTab('general')}><Settings size={14} /> General</button
+          >
+          <button
+            class="settings-tab"
+            class:active={settingsTab === 'printers'}
+            role="tab"
+            aria-selected={settingsTab === 'printers'}
+            onclick={() => showSettingsTab('printers')}><PrinterCheck size={14} /> Printers</button
+          >
         </div>
-        <footer class="modal-foot">
-          <button class="btn" onclick={() => (helpOpen = true)}>Help (F1)</button>
-          <button class="btn primary" onclick={() => (settingsOpen = false)}>Close</button>
-        </footer>
-      </div>
-    </div>
-  {/if}
-
-  {#if printerSettingsOpen}
-    <div class="modal-backdrop">
-      <div class="modal printer-settings-modal" role="dialog" aria-modal="true" aria-label="Printer settings" tabindex="-1">
-        <header class="modal-head">
-          <div>
-            <h2>Printer settings</h2>
-            <p>Save network, protocol and quality overrides per printer.</p>
-          </div>
-          <button class="modal-close" title="Close" onclick={() => (printerSettingsOpen = false)}>×</button>
-        </header>
         <div class="modal-body">
+          {#if settingsTab === 'printers'}
           <div class="printer-grid">
             <div class="printer-list">
               {#each printers as printer (printer.id)}
@@ -5938,9 +5789,164 @@
               </div>
             {/if}
           </div>
+          {:else}
+          <section class="settings-section">
+            <h3>General</h3>
+            <label class="field">
+              <span>Default printer</span>
+              <select class="select" value={defaultPrinterId} onchange={(e) => makeDefaultPrinter(e.currentTarget.value)}>
+                {#each printers as printer (printer.id)}
+                  <option value={printer.id}>{printer.name}</option>
+                {/each}
+              </select>
+            </label>
+            <p class="print-hint">Preselected when you open the print dialog. Per-printer networking lives in Printers.</p>
+          </section>
+
+          <section class="settings-section">
+            <h3>Barcode symbologies</h3>
+            <p class="print-hint">
+              Common formats are enabled by default. Turn on extra 1D/2D formats only when
+              your labels need them; they also appear in the barcode Properties menu.
+            </p>
+            {#each ['1D', '2D'] as group (group)}
+              <div class="barcode-settings-group">
+                <strong>{group}</strong>
+                <div class="barcode-checks">
+                  {#each BARCODE_DEFS.filter((def) => def.group === group) as def (def.id)}
+                    <label class="checkbox-field">
+                      <input
+                        type="checkbox"
+                        checked={enabledBarcodes.includes(def.id)}
+                        onchange={() => toggleBarcodeSymbology(def.id)}
+                      />
+                      <span>{def.label}</span>
+                    </label>
+                  {/each}
+                </div>
+              </div>
+            {/each}
+          </section>
+
+          <section class="settings-section">
+            <h3>Workspace</h3>
+            <div class="settings-row">
+              <span>Storage</span>
+              <strong>{appInfo?.storage ?? '—'}</strong>
+            </div>
+            <div class="settings-row">
+              <span>Database</span>
+              <code>{appInfo?.workspacePath || 'in-memory'}</code>
+              <button class="btn" onclick={() => copyText(appInfo?.workspacePath ?? '', 'Workspace path')}>Copy</button>
+            </div>
+            <div class="settings-row">
+              <span>Config folder</span>
+              <code>{appInfo?.configDir || '—'}</code>
+              <button class="btn" onclick={openConfigFolder}>Open</button>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <h3>Integration API</h3>
+            <label class="field checkbox-field">
+              <input
+                type="checkbox"
+                checked={apiInfo?.enabled ?? false}
+                disabled={apiToggleBusy}
+                onchange={(e) => toggleIntegrationAPI(e.currentTarget.checked)}
+              />
+              <span>Enable Local Integration API</span>
+            </label>
+            <p class="print-hint">
+              Off by default. Enable only when a local ERP, script or automation needs to
+              submit HTTP print jobs. The API binds to localhost and requires a bearer token.
+            </p>
+            {#if apiInfo?.enabled}
+              {#if apiInfo.running}
+                <div class="settings-row">
+                  <span>Endpoint</span>
+                  <code>{apiInfo.url}</code>
+                  <button class="btn" onclick={() => copyText(apiInfo!.url, 'API URL')}>Copy</button>
+                </div>
+                <label class="field">
+                  <span>Bearer token</span>
+                  <div class="settings-token">
+                    <input class="input" readonly value={apiInfo.token} />
+                    <button class="btn" onclick={() => copyText(apiInfo!.token, 'API token')}>Copy</button>
+                  </div>
+                </label>
+              {:else}
+                <p class="print-error">Enabled but not running. Check the address/port and restart Bartender Lite.</p>
+              {/if}
+            {:else}
+              <p class="print-hint">
+                The API is disabled. Enable it when needed, then copy the endpoint and token here.
+              </p>
+            {/if}
+          </section>
+
+          <section class="settings-section">
+            <h3>Print history</h3>
+            {#if printHistory.length === 0}
+              <p class="print-hint">No labels printed yet.</p>
+            {:else}
+              <div class="print-history">
+                {#each printHistory as record (record.id)}
+                  <div class="print-history-row">
+                    <span>{record.printedAt}</span>
+                    <strong>{record.templateName || record.templateId || 'Label'}</strong>
+                    <span>{record.printerId} · {record.copies}×</span>
+                  </div>
+                {/each}
+              </div>
+            {/if}
+            <div class="data-toolbar">
+              <button class="btn" onclick={loadPrintHistory}>Refresh</button>
+              <button class="btn danger" onclick={clearPrintHistory} disabled={printHistory.length === 0}>Clear history</button>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <h3>About</h3>
+            <div class="settings-row"><span>Product</span><strong>{appInfo?.product ?? 'Bartender Lite by ngthhung'}</strong></div>
+            <div class="settings-row"><span>Author</span><strong>{appInfo?.company ?? 'ngthhung'}</strong></div>
+            <div class="settings-row"><span>Version</span><strong>{appInfo?.version ?? '—'}</strong></div>
+            <div class="settings-row"><span>Email</span><code>{appInfo?.email ?? 'ngthhung.dev@gmail.com'}</code></div>
+            <div class="settings-row"><span>Phone</span><code>{appInfo?.phone ?? '0968 799 365'}</code></div>
+            <div class="settings-row"><span>Website</span><code>{appInfo?.website ?? 'https://github.com/ngthhung-dev/bartender-lite-cook'}</code></div>
+            <div class="settings-row"><span>Copyright</span><span>{appInfo?.copyright ?? 'Copyright © 2026 ngthhung'}</span></div>
+            <div class="settings-row"><span>Platform</span><strong>{appInfo?.platform ?? '—'}</strong></div>
+            <div class="settings-row">
+              <span>Language</span>
+              <select
+                class="select settings-lang"
+                data-no-i18n
+                value={$lang}
+                onchange={(e) => setLang(e.currentTarget.value as Lang)}
+              >
+                {#each LANGS as l (l.id)}
+                  <option value={l.id}>{l.name}</option>
+                {/each}
+              </select>
+            </div>
+            <div class="settings-row">
+              <span>Theme</span>
+              <select
+                class="select settings-lang"
+                value={$themeMode}
+                onchange={(e) => setThemeMode(e.currentTarget.value as ThemeMode)}
+              >
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="system">System</option>
+              </select>
+            </div>
+          </section>
+          {/if}
         </div>
         <footer class="modal-foot">
-          <button class="btn" onclick={() => (printerSettingsOpen = false)}>Close</button>
+          <button class="btn" onclick={() => (helpOpen = true)}>Help (F1)</button>
+          <button class="btn primary" onclick={() => (settingsOpen = false)}>Close</button>
         </footer>
       </div>
     </div>
@@ -7951,6 +7957,37 @@
   .modal.settings-modal {
     width: 640px;
   }
+  .modal.settings-modal.wide {
+    width: 820px;
+  }
+  .settings-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    margin-bottom: -1px;
+    padding: 0 12px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .settings-tab:hover {
+    color: var(--text-primary);
+  }
+  .settings-tab.active {
+    border-bottom-color: var(--accent-base);
+    color: var(--accent-base);
+  }
   .modal.settings-modal .modal-body {
     max-height: 66vh;
     overflow: auto;
@@ -8029,10 +8066,7 @@
     font-size: 10.5px;
   }
 
-  /* Printer settings dialog */
-  .modal.printer-settings-modal {
-    width: 820px;
-  }
+  /* Printer settings (App settings → Printers) */
   .printer-grid {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
