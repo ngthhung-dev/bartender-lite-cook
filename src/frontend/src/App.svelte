@@ -3234,8 +3234,8 @@
           <span>{selectedElement.name || selectedElement.id}</span>
         {:else}
           <Layers size={14} />
-          <strong>Canvas</strong>
-          <span>view &amp; layout</span>
+          <strong>Layout</strong>
+          <span>view &amp; page</span>
         {/if}
       </div>
 
