@@ -5,14 +5,18 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math/rand/v2"
 	"testing"
 )
 
 func TestPrepareImageDownscalesOpaque(t *testing.T) {
+	// Photo-like (noisy) content: a flat colour compresses better as PNG than
+	// as JPEG with newer Go encoders, which made the size check meaningless.
 	src := image.NewRGBA(image.Rect(0, 0, 3500, 100))
+	rng := rand.New(rand.NewPCG(1, 2))
 	for y := 0; y < 100; y++ {
 		for x := 0; x < 3500; x++ {
-			src.Set(x, y, color.RGBA{R: 30, G: 120, B: 180, A: 255})
+			src.Set(x, y, color.RGBA{R: uint8(rng.IntN(256)), G: uint8(rng.IntN(256)), B: uint8(rng.IntN(256)), A: 255})
 		}
 	}
 	var buf bytes.Buffer
