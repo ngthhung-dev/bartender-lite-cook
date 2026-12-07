@@ -75,11 +75,16 @@ ManifestDPIAware true
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 
 Page custom LanguagePageShow LanguagePageLeave # Chọn ngôn ngữ (Tiếng Việt đầu tiên).
+# Chữ trang chào mừng / thư mục / hoàn tất lấy từ lang.nsh ("trợ lý" thay "trợ lí").
+!define MUI_WELCOMEPAGE_TITLE "$(MSG_WELCOME_TITLE)"
+!define MUI_WELCOMEPAGE_TEXT "$(MSG_WELCOME_TEXT)"
 !insertmacro MUI_PAGE_WELCOME # Welcome to the installer page.
 # !insertmacro MUI_PAGE_LICENSE "resources\eula.txt" # Adds a EULA page to the installer
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(MSG_DIR_TEXT)"
 !insertmacro MUI_PAGE_DIRECTORY # In which folder install page.
 !insertmacro MUI_PAGE_INSTFILES # Installing page.
 # Trang cuối: ô "Mở Bartender Lite" (đánh dấu sẵn).
+!define MUI_FINISHPAGE_TEXT "$(MSG_FINISH_TEXT)"
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "$(MSG_RUNAPP)"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
