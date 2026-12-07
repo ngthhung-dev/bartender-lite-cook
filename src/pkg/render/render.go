@@ -428,7 +428,7 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 			// Wrap the caption (breaking long codes/URLs between characters)
 			// to at most MaxLines lines, never more than fit in 60% of the box;
 			// cut text ends with "…".
-			face, err := fontFace("", false, false, captionSize)
+			face, err := captionFace(el, captionSize)
 			if err != nil {
 				return err
 			}
@@ -471,7 +471,7 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 
 	if el.Barcode.ShowText && captionH > 0 {
 		sizePx := captionSize
-		face, err := fontFace("", false, false, sizePx)
+		face, err := captionFace(el, sizePx)
 		if err != nil {
 			return err
 		}
@@ -483,13 +483,30 @@ func drawBarcode(dc *gg.Context, el label.Element, x, y, w, h, pxPerMM float64) 
 		dc.SetColor(c)
 		if captionLines != nil {
 			for i, line := range captionLines {
-				dc.DrawStringWrapped(line, x, y+availH+float64(i)*sizePx*1.35, 0, 0, w, 1.0, gg.AlignCenter)
+				dc.DrawStringWrapped(line, x, y+availH+float64(i)*sizePx*1.35, 0, 0, w, 1.0, captionAlign(el))
 			}
 		} else {
-			dc.DrawStringWrapped(el.Barcode.Data, x, y+availH, 0, 0, w, 1.0, gg.AlignCenter)
+			dc.DrawStringWrapped(el.Barcode.Data, x, y+availH, 0, 0, w, 1.0, captionAlign(el))
 		}
 	}
 	return nil
+}
+
+// captionFace is the font of the text under a barcode: the element's font
+// family, bold and italic (default: the embedded sans font).
+func captionFace(el label.Element, sizePx float64) (font.Face, error) {
+	return fontFaceForText(el.Style.FontFamily, el.Style.Bold, el.Style.Italic, sizePx, el.Barcode.Data)
+}
+
+// captionAlign places the text under a barcode; centred unless set.
+func captionAlign(el label.Element) gg.Align {
+	switch el.Style.Align {
+	case "left":
+		return gg.AlignLeft
+	case "right":
+		return gg.AlignRight
+	}
+	return gg.AlignCenter
 }
 
 func EncodeBarcode(b *label.Barcode) (barcode.Barcode, error) {

@@ -80,9 +80,9 @@ func zplElement(b *strings.Builder, el label.Element, pxPerMM float64) error {
 	if el.MaxLines > 0 && (el.Type == label.ElementText || (el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText)) {
 		return errNativeUnsupported
 	}
-	// The printer's own human-readable line has a fixed size; a chosen caption
-	// size is only honoured by the raster path.
-	if el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText && el.Style.FontSizePt > 0 {
+	// The printer's own human-readable line has a fixed font, size and
+	// position; caption formatting is only honoured by the raster path.
+	if el.Type == label.ElementBarcode && el.Barcode != nil && el.Barcode.ShowText && (el.Style.FontSizePt > 0 || el.Style.FontFamily != "" || el.Style.Bold || el.Style.Italic || (el.Style.Align != "" && el.Style.Align != "center")) {
 		return errNativeUnsupported
 	}
 	switch el.Type {

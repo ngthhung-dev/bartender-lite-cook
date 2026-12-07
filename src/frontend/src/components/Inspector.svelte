@@ -606,10 +606,16 @@
                   })}
               />
             </label>
-            <label class="field checkbox-field">
-              <input type="checkbox" bind:checked={selected.style.bold} onchange={commit} />
-              <span>Bold</span>
-            </label>
+            <div class="field check-stack">
+              <label class="checkbox-field">
+                <input type="checkbox" bind:checked={selected.style.bold} onchange={commit} />
+                <span>Bold</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" bind:checked={selected.style.italic} onchange={commit} />
+                <span>Italic</span>
+              </label>
+            </div>
           </div>
           <div class="field-row">
             <label class="field checkbox-field">
@@ -720,6 +726,48 @@
             <span>Show human-readable text</span>
           </label>
           {#if selected.barcode!.showText}
+            <label class="field">
+              <span>Font</span>
+              <select
+                class="select"
+                value={selected.style.fontFamily ?? 'Noto Sans'}
+                onchange={(e) => {
+                  selected!.style.fontFamily = e.currentTarget.value
+                  commit()
+                }}
+              >
+                {#each fonts as font}
+                  <option value={font}>{font}</option>
+                {/each}
+              </select>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Align</span>
+                <select
+                  class="select"
+                  value={selected.style.align ?? 'center'}
+                  onchange={(e) => {
+                    selected!.style.align = e.currentTarget.value as 'left' | 'center' | 'right'
+                    commit()
+                  }}
+                >
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                  <option value="right">Right</option>
+                </select>
+              </label>
+              <div class="field check-stack">
+                <label class="checkbox-field">
+                  <input type="checkbox" bind:checked={selected.style.bold} onchange={commit} />
+                  <span>Bold</span>
+                </label>
+                <label class="checkbox-field">
+                  <input type="checkbox" bind:checked={selected.style.italic} onchange={commit} />
+                  <span>Italic</span>
+                </label>
+              </div>
+            </div>
             <label class="field">
               <span>Text size (pt)</span>
               <input
@@ -1209,6 +1257,19 @@
     background: var(--bg-hover);
     border-color: var(--border-strong);
   }
+  .check-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .check-stack .checkbox-field {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    gap: 6px;
+  }
+
   .image-thumb {
     max-width: 100%;
     max-height: 120px;

@@ -3391,10 +3391,13 @@
           </button>
           <div class="tb-sep"></div>
         {/if}
-        {#if selectedElement.type === 'text' || selectedElement.type === 'richtext'}
-          <button class="tb-btn icon-only" title={selectedElement.type === 'richtext' ? 'Edit rich text' : 'Edit text'} onclick={() => openTextEditor(selectedElement!.id)}>
-            <TextCursorInput size={15} />
-          </button>
+        {#if selectedElement.type === 'text' || selectedElement.type === 'richtext' || (selectedElement.type === 'barcode' && selectedElement.barcode?.showText)}
+          {@const isCode = selectedElement.type === 'barcode'}
+          {#if !isCode}
+            <button class="tb-btn icon-only" title={selectedElement.type === 'richtext' ? 'Edit rich text' : 'Edit text'} onclick={() => openTextEditor(selectedElement!.id)}>
+              <TextCursorInput size={15} />
+            </button>
+          {/if}
           <label class="tb-inline" title="Font family">
             <select
               class="tb-select tb-font"
@@ -3416,9 +3419,12 @@
               type="number"
               min="4"
               step="0.5"
-              value={selectedElement.style.fontSizePt ?? 10}
+              placeholder="Auto"
+              value={selectedElement.style.fontSizePt ?? (isCode ? '' : 10)}
               oninput={(e) => {
-                selectedElement!.style.fontSizePt = Number(e.currentTarget.value)
+                const n = Number(e.currentTarget.value)
+                if (n > 0) selectedElement!.style.fontSizePt = n
+                else if (isCode) delete selectedElement!.style.fontSizePt
                 markDirty()
               }}
             />
@@ -3434,11 +3440,22 @@
           >
             <span class="bold-glyph">B</span>
           </button>
+          <button
+            class="tb-btn icon-only"
+            class:active={selectedElement.style.italic}
+            title="Italic"
+            onclick={() => {
+              selectedElement!.style.italic = !selectedElement!.style.italic
+              markDirty()
+            }}
+          >
+            <span class="italic-glyph">I</span>
+          </button>
           <div class="tb-group" role="group" aria-label="Text alignment">
             {#each ['left', 'center', 'right'] as align (align)}
               <button
                 class="tb-btn icon-only"
-                class:active={selectedElement.style.align === align}
+                class:active={(selectedElement.style.align ?? (isCode ? 'center' : 'left')) === align}
                 title={`Text align ${align}`}
                 onclick={() => {
                   selectedElement!.style.align = align as 'left' | 'center' | 'right'
@@ -3449,6 +3466,7 @@
               </button>
             {/each}
           </div>
+          {#if !isCode}
           <button
             class="tb-btn icon-only"
             class:active={selectedElement.style.subscript}
@@ -3473,6 +3491,7 @@
           >
             <Superscript size={15} />
           </button>
+          {/if}
           <div class="tb-sep"></div>
         {/if}
 
@@ -5804,6 +5823,12 @@
     background: var(--bg-panel);
     cursor: pointer;
   }
+  .italic-glyph {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 600;
+  }
+
   .bold-glyph {
     font-weight: 800;
     font-size: 12px;

@@ -201,3 +201,34 @@ func TestTextVerticalMiddleIsCentred(t *testing.T) {
 		t.Fatalf("text spans rows %d–%d (middle %.1f); expected about 150", top, bottom, mid)
 	}
 }
+
+func TestBarcodeCaptionAlignment(t *testing.T) {
+	leftEdge := func(align string) int {
+		el := label.Element{
+			ID: "b", Type: label.ElementBarcode, W: 60, H: 30,
+			Barcode: &label.Barcode{Symbology: "code128", Data: "ABC", ShowText: true},
+		}
+		el.Style.Align = align
+		el.Style.Bold = true
+		dc := gg.NewContext(600, 300)
+		dc.SetRGB(1, 1, 1)
+		dc.Clear()
+		if err := drawBarcode(dc, el, 0, 0, 600, 300, 10); err != nil {
+			t.Fatal(err)
+		}
+		img := dc.Image()
+		// The caption sits in the bottom rows, below the bars.
+		for x := 0; x < 600; x++ {
+			for y := 270; y < 300; y++ {
+				if r, _, _, _ := img.At(x, y).RGBA(); r < 0x8000 {
+					return x
+				}
+			}
+		}
+		return -1
+	}
+	l, c, r := leftEdge("left"), leftEdge(""), leftEdge("right")
+	if !(l >= 0 && l < c && c < r) {
+		t.Fatalf("caption left edges: left %d, centre %d, right %d", l, c, r)
+	}
+}
